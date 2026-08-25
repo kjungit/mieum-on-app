@@ -63,3 +63,6 @@ export const Spacing = {
 
 export const BottomTabInset = Platform.select({ ios: 50, android: 80 }) ?? 0;
 export const MaxContentWidth = 800;
+
+// app.json 스플래시 배경과 동일한 브랜드 포인트 컬러.
+export const BrandColor = '#208AEF';

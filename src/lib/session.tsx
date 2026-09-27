@@ -6,6 +6,10 @@ import { deleteSecureItem, getSecureItem, setSecureItem } from '@/lib/secure-sto
 const ACCESS_TOKEN_KEY = 'mieumon_access_token';
 const REFRESH_TOKEN_KEY = 'mieumon_refresh_token';
 
+// 재발급 요청을 서버가 "이 세션은 끝났다"고 거절한 경우 — 만료·폐기된 refresh 토큰(401), 탈퇴 계정(403),
+// 사라진 계정(404). 5xx·429 같은 일시적 장애는 refresh 토큰이 멀쩡하므로 로그아웃 사유가 아니다.
+const SESSION_REJECTED_STATUSES = new Set([401, 403, 404]);
+
 interface SessionContextValue {
   accessToken: string | null;
   isLoading: boolean;
@@ -36,6 +40,9 @@ export function SessionProvider({ children }: PropsWithChildren) {
   // 토큰을 회전시키므로, 같은 토큰으로 두 번 재발급하면 두 번째는 실패해 멀쩡한 세션이 로그아웃된다 —
   // 진행 중인 재발급이 있으면 새로 요청하지 않고 그 결과를 함께 기다린다.
   const refreshInFlight = useRef<Promise<string | null> | null>(null);
+  // 로그인·로그아웃할 때마다 올린다. 재발급이 끝났을 때 세대가 바뀌어 있으면(그 사이 로그아웃 등) 결과를
+  // 버린다 — 그러지 않으면 로그아웃 직후 늦게 도착한 재발급 응답이 새 토큰을 저장해 다시 로그인된다.
+  const sessionGeneration = useRef(0);
 
   useEffect(() => {
     getSecureItem(ACCESS_TOKEN_KEY)
@@ -57,6 +64,7 @@ export function SessionProvider({ children }: PropsWithChildren) {
   };
 
   const signIn = async (email: string, password: string) => {
+    sessionGeneration.current += 1;
     const tokens = await login({ email, password });
     await persistTokens(tokens);
   };
@@ -68,6 +76,7 @@ export function SessionProvider({ children }: PropsWithChildren) {
   };
 
   const signOut = async () => {
+    sessionGeneration.current += 1;
     const refreshToken = await getSecureItem(REFRESH_TOKEN_KEY);
     await clearLocalTokens();
     if (refreshToken) {
@@ -79,6 +88,7 @@ export function SessionProvider({ children }: PropsWithChildren) {
   };
 
   const reissueOnce = async (): Promise<string | null> => {
+    const generation = sessionGeneration.current;
     const refreshToken = await getSecureItem(REFRESH_TOKEN_KEY);
     if (!refreshToken) {
       await clearLocalTokens();
@@ -86,14 +96,24 @@ export function SessionProvider({ children }: PropsWithChildren) {
     }
     try {
       const tokens = await reissue({ refreshToken });
+      if (generation !== sessionGeneration.current) {
+        // 재발급 중에 로그아웃(또는 다른 계정으로 로그인)했다. 새 토큰은 저장하지 않고, 서버가 방금 회전시켜 준
+        // refresh 토큰도 폐기해 살아 있는 토큰이 남지 않게 한다.
+        await logout({ refreshToken: tokens.refreshToken }).catch(() => undefined);
+        return null;
+      }
       await persistTokens(tokens);
       return tokens.accessToken;
     } catch (error) {
-      if (error instanceof ApiError) {
-        // 서버가 거절했다(만료·폐기된 refresh 토큰, 탈퇴 계정 등) — 이 세션은 더 이어갈 수 없다.
+      if (
+        error instanceof ApiError &&
+        SESSION_REJECTED_STATUSES.has(error.status) &&
+        generation === sessionGeneration.current
+      ) {
         await clearLocalTokens();
       }
-      // 네트워크 오류는 서버가 거절한 게 아니므로 로그아웃시키지 않는다(오프라인에서 앱을 열 때 등).
+      // 네트워크 오류나 서버 일시 장애는 로그아웃시키지 않는다. 토큰을 그대로 두므로 웹의 다음 요청이 다시
+      // 401을 받으면 재발급을 또 시도하고, 연결이 돌아오면 그때 성공한다.
       return null;
     }
   };

@@ -85,3 +85,17 @@ export interface TokenResponse {
 export function login(request: LoginRequest): Promise<TokenResponse> {
   return authFetch<TokenResponse>('/api/auth/login', request);
 }
+
+export interface TokenRefreshRequest {
+  refreshToken: string;
+}
+
+// 서버는 재발급할 때 refresh 토큰을 회전시킨다 — 쓰던 토큰은 즉시 폐기되므로 반드시 응답의 새 토큰으로 교체해야 한다.
+export function reissue(request: TokenRefreshRequest): Promise<TokenResponse> {
+  return authFetch<TokenResponse>('/api/auth/reissue', request);
+}
+
+// 서버 저장소에서 refresh 토큰을 지운다. 이미 없는 토큰이어도 성공한다(멱등).
+export function logout(request: TokenRefreshRequest): Promise<void> {
+  return authFetch<void>('/api/auth/logout', request);
+}

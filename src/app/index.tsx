@@ -18,7 +18,7 @@ import { useSession } from '@/lib/session';
 const WEB_URL = process.env.EXPO_PUBLIC_WEB_URL;
 
 export default function WebViewScreen() {
-  const { accessToken, signOut } = useSession();
+  const { accessToken, signOut, refreshSession } = useSession();
   const colorScheme = useColorScheme();
   const webViewRef = useRef<WebView>(null);
   const hasLoadedOnce = useRef(false);
@@ -61,6 +61,15 @@ export default function WebViewScreen() {
     }
   };
 
+  // 웹이 401을 받으면 곧바로 로그아웃시키지 않고 먼저 재발급을 시도한다. 성공하면 새 토큰을 웹에 넘겨 이후
+  // 요청부터 쓰게 하고, 재발급까지 거절되면 refreshSession이 이미 로그아웃시켰으므로 로그인 화면으로 넘어간다.
+  const handleAuthExpired = async () => {
+    const newAccessToken = await refreshSession();
+    if (newAccessToken) {
+      sendToWeb({ type: 'TOKEN_REFRESH', token: newAccessToken });
+    }
+  };
+
   const handleMessage = (event: WebViewMessageEvent) => {
     const message = parseWebToNativeMessage(event.nativeEvent.data);
     if (!message) {
@@ -69,8 +78,10 @@ export default function WebViewScreen() {
 
     switch (message.type) {
       case 'LOGOUT':
+        void signOut();
+        break;
       case 'AUTH_EXPIRED':
-        signOut();
+        void handleAuthExpired();
         break;
       case 'NAVIGATE_NATIVE':
         // 아직 별도 네이티브 라우트가 없다 — 향후 확장 지점.

@@ -1,3 +1,10 @@
+import {
+  NotoSansKR_400Regular,
+  NotoSansKR_500Medium,
+  NotoSansKR_700Bold,
+  NotoSansKR_900Black,
+  useFonts,
+} from '@expo-google-fonts/noto-sans-kr';
 import { DarkTheme, DefaultTheme, Stack, ThemeProvider } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { useColorScheme } from 'react-native';
@@ -6,10 +13,10 @@ import { SessionProvider, useSession } from '@/lib/session';
 
 SplashScreen.preventAutoHideAsync();
 
-function SplashScreenController() {
+function SplashScreenController({ fontsReady }: { fontsReady: boolean }) {
   const { isLoading } = useSession();
 
-  if (!isLoading) {
+  if (!isLoading && fontsReady) {
     SplashScreen.hide();
   }
 
@@ -35,10 +42,17 @@ function RootNavigator() {
 
 export default function RootLayout() {
   const colorScheme = useColorScheme();
+  const [fontsLoaded, fontError] = useFonts({
+    NotoSansKR_400Regular,
+    NotoSansKR_500Medium,
+    NotoSansKR_700Bold,
+    NotoSansKR_900Black,
+  });
+
   return (
     <SessionProvider>
       <ThemeProvider value={colorScheme === 'dark' ? DarkTheme : DefaultTheme}>
-        <SplashScreenController />
+        <SplashScreenController fontsReady={fontsLoaded || !!fontError} />
         <RootNavigator />
       </ThemeProvider>
     </SessionProvider>

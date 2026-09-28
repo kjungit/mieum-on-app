@@ -66,7 +66,13 @@ export default function WebViewScreen() {
   // 서버가 세션을 거절한 경우엔 refreshSession이 이미 로그아웃시켜 곧 로그인 화면으로 넘어가지만, 그 전에
   // 웹이 기다리던 요청도 정리되도록 똑같이 알린다.
   const handleAuthExpired = async () => {
-    const newAccessToken = await refreshSession();
+    let newAccessToken: string | null = null;
+    try {
+      newAccessToken = await refreshSession();
+    } catch {
+      // 키체인 접근 실패(iOS 기기 잠금 중 등)처럼 재발급 전후의 저장소 작업이 던질 수 있다. 어떤 경우에도
+      // 웹이 응답을 받아야 타임아웃까지 요청을 붙잡고 있지 않는다.
+    }
     sendToWeb(newAccessToken ? { type: 'TOKEN_REFRESH', token: newAccessToken } : { type: 'TOKEN_REFRESH_FAILED' });
   };
 

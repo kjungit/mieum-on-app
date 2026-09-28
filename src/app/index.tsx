@@ -17,8 +17,19 @@ import { useSession } from '@/lib/session';
 
 const WEB_URL = process.env.EXPO_PUBLIC_WEB_URL;
 
+// React Native의 URL 구현은 origin 등 일부 속성을 지원하지 않던 이력이 있어 문자열로 직접 비교한다.
+function originOf(url: string): string | null {
+  const match = /^([a-z][a-z0-9+.-]*:\/\/[^/?#]+)/i.exec(url);
+  return match ? match[1].toLowerCase() : null;
+}
+
+function isFromWebApp(url: string): boolean {
+  const webOrigin = WEB_URL ? originOf(WEB_URL) : null;
+  return webOrigin !== null && originOf(url) === webOrigin;
+}
+
 export default function WebViewScreen() {
-  const { accessToken, signOut } = useSession();
+  const { accessToken, signOut, refreshSession, adoptTokens } = useSession();
   const colorScheme = useColorScheme();
   const webViewRef = useRef<WebView>(null);
   const hasLoadedOnce = useRef(false);
@@ -61,6 +72,31 @@ export default function WebViewScreen() {
     }
   };
 
+  // 웹이 401을 받으면 곧바로 로그아웃시키지 않고 먼저 재발급을 시도한다. 성공하면 새 토큰을 웹에 넘겨 실패한
+  // 요청을 재시도하게 하고, 실패하면 TOKEN_REFRESH_FAILED로 알려 웹이 기다리지 않고 바로 실패 처리하게 한다.
+  // 서버가 세션을 거절한 경우엔 refreshSession이 이미 로그아웃시켜 곧 로그인 화면으로 넘어가지만, 그 전에
+  // 웹이 기다리던 요청도 정리되도록 똑같이 알린다.
+  const handleAuthExpired = async () => {
+    let newAccessToken: string | null = null;
+    try {
+      newAccessToken = await refreshSession();
+    } catch {
+      // 키체인 접근 실패(iOS 기기 잠금 중 등)처럼 재발급 전후의 저장소 작업이 던질 수 있다. 어떤 경우에도
+      // 웹이 응답을 받아야 타임아웃까지 요청을 붙잡고 있지 않는다.
+    }
+    sendToWeb(newAccessToken ? { type: 'TOKEN_REFRESH', token: newAccessToken } : { type: 'TOKEN_REFRESH_FAILED' });
+  };
+
+  // 세션 자체를 바꾸는 메시지라, 우리 웹 앱(WEB_URL)에서 온 것만 받는다. WebView 안에서 다른 사이트로 이동한 뒤
+  // 그 페이지가 보낸 토큰을 받아들이면 사용자가 모르는 계정으로 로그인될 수 있다.
+  const handleSessionUpdated = async (event: WebViewMessageEvent, accessToken: unknown, refreshToken: unknown) => {
+    if (!isFromWebApp(event.nativeEvent.url) || typeof accessToken !== 'string' || typeof refreshToken !== 'string') {
+      return;
+    }
+    await adoptTokens({ accessToken, refreshToken });
+    sendToWeb({ type: 'TOKEN_REFRESH', token: accessToken });
+  };
+
   const handleMessage = (event: WebViewMessageEvent) => {
     const message = parseWebToNativeMessage(event.nativeEvent.data);
     if (!message) {
@@ -69,12 +105,17 @@ export default function WebViewScreen() {
 
     switch (message.type) {
       case 'LOGOUT':
+        void signOut();
+        break;
       case 'AUTH_EXPIRED':
-        signOut();
+        void handleAuthExpired();
         break;
       case 'NAVIGATE_NATIVE':
         // 아직 별도 네이티브 라우트가 없다 — 향후 확장 지점.
         console.log('[bridge] NAVIGATE_NATIVE:', message.route);
+        break;
+      case 'SESSION_UPDATED':
+        void handleSessionUpdated(event, message.accessToken, message.refreshToken).catch(() => undefined);
         break;
       case 'REQUEST_CAMERA':
         void handleCameraRequest();

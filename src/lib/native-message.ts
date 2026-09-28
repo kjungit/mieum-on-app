@@ -16,6 +16,9 @@ export interface NativeBridgeInit {
 
 export type NativeToWebMessage =
   | { type: 'TOKEN_REFRESH'; token: string }
+  // AUTH_EXPIRED에 대한 응답으로, 재발급을 하지 못했을 때 보낸다(오프라인·서버 장애 등). 받은 웹은 기다리던
+  // 요청을 바로 실패시킨다 — 이 메시지가 없던 시절 웹은 타임아웃까지 기다렸다.
+  | { type: 'TOKEN_REFRESH_FAILED' }
   | { type: 'THEME_CHANGE'; theme: NativeTheme }
   | { type: 'IMAGE_CAPTURED'; dataUrl: string }
   | { type: 'CAMERA_CANCELLED' }
@@ -25,7 +28,10 @@ export type WebToNativeMessage =
   | { type: 'LOGOUT' }
   | { type: 'AUTH_EXPIRED' }
   | { type: 'NAVIGATE_NATIVE'; route: string }
-  | { type: 'REQUEST_CAMERA' };
+  | { type: 'REQUEST_CAMERA' }
+  // 웹이 서버에서 새 토큰 쌍을 직접 받은 경우(비밀번호 변경 등) 네이티브에 넘긴다. refresh 토큰은 네이티브만
+  // 보관하므로 웹은 저장하지 않고 받은 즉시 이 메시지로 전달만 한다.
+  | { type: 'SESSION_UPDATED'; accessToken: string; refreshToken: string };
 
 export function buildInitScript(init: NativeBridgeInit): string {
   return `window.__NATIVE_BRIDGE__ = ${JSON.stringify(init)}; true;`;

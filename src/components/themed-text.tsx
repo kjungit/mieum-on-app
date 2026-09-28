@@ -3,16 +3,14 @@ import { Platform, StyleSheet, Text, type TextProps } from 'react-native';
 import { BrandColor, Fonts, ThemeColor } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 
-// expo-google-fonts는 굵기별로 별도 font family를 등록하므로(Noto Sans KR엔 가변 폰트가 없음),
-// 네이티브에서는 fontWeight 대신 정확한 family명을 지정해야 한다. 웹은 CSS 변수(Fonts.web)로 처리.
-const NativeFontFamily = Platform.select({
-  web: undefined,
-  default: {
-    medium: 'NotoSansKR_500Medium',
-    bold: 'NotoSansKR_700Bold',
-    black: 'NotoSansKR_900Black',
-  },
-});
+// expo-google-fonts는 굵기별로 별도 font family를 등록하므로(Noto Sans KR엔 가변 폰트가 없음) fontWeight
+// 대신 정확한 family명을 지정해야 한다. 웹도 useFonts가 같은 이름으로 @font-face를 등록하고,
+// react-native-web의 Text는 body의 font-family를 물려받지 않으므로 모든 플랫폼에서 지정한다.
+const FontFamily = {
+  medium: 'NotoSansKR_500Medium',
+  bold: 'NotoSansKR_700Bold',
+  black: 'NotoSansKR_900Black',
+} as const;
 
 export type ThemedTextProps = TextProps & {
   type?: 'default' | 'title' | 'small' | 'smallBold' | 'subtitle' | 'link' | 'linkPrimary' | 'code';
@@ -46,43 +44,43 @@ const styles = StyleSheet.create({
     fontSize: 14,
     lineHeight: 20,
     fontWeight: 500,
-    ...(NativeFontFamily && { fontFamily: NativeFontFamily.medium }),
+    fontFamily: FontFamily.medium,
   },
   smallBold: {
     fontSize: 14,
     lineHeight: 20,
     fontWeight: 700,
-    ...(NativeFontFamily && { fontFamily: NativeFontFamily.bold }),
+    fontFamily: FontFamily.bold,
   },
   default: {
     fontSize: 16,
     lineHeight: 24,
     fontWeight: 500,
-    ...(NativeFontFamily && { fontFamily: NativeFontFamily.medium }),
+    fontFamily: FontFamily.medium,
   },
   title: {
     fontSize: 32,
     fontWeight: 900,
     lineHeight: 38,
     letterSpacing: -0.5,
-    ...(NativeFontFamily && { fontFamily: NativeFontFamily.black }),
+    fontFamily: FontFamily.black,
   },
   subtitle: {
     fontSize: 22,
     lineHeight: 28,
     fontWeight: 700,
-    ...(NativeFontFamily && { fontFamily: NativeFontFamily.bold }),
+    fontFamily: FontFamily.bold,
   },
   link: {
     lineHeight: 30,
     fontSize: 14,
-    ...(NativeFontFamily && { fontFamily: NativeFontFamily.medium }),
+    fontFamily: FontFamily.medium,
   },
   linkPrimary: {
     lineHeight: 30,
     fontSize: 14,
     color: BrandColor,
-    ...(NativeFontFamily && { fontFamily: NativeFontFamily.bold }),
+    fontFamily: FontFamily.bold,
   },
   code: {
     fontFamily: Fonts.mono,

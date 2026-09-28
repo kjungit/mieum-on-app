@@ -21,6 +21,8 @@ interface SessionContextValue {
    * (refresh 토큰 없음/만료/폐기, 탈퇴 계정) 로그아웃한 뒤 null을 돌려준다.
    */
   refreshSession: () => Promise<string | null>;
+  /** 웹이 서버에서 받은 새 토큰 쌍(비밀번호 변경 등)으로 세션을 교체한다. */
+  adoptTokens: (tokens: { accessToken: string; refreshToken: string }) => Promise<void>;
 }
 
 const SessionContext = createContext<SessionContextValue | null>(null);
@@ -43,14 +45,21 @@ export function SessionProvider({ children }: PropsWithChildren) {
   // 로그인·로그아웃할 때마다 올린다. 재발급이 끝났을 때 세대가 바뀌어 있으면(그 사이 로그아웃 등) 결과를
   // 버린다 — 그러지 않으면 로그아웃 직후 늦게 도착한 재발급 응답이 새 토큰을 저장해 다시 로그인된다.
   const sessionGeneration = useRef(0);
+  // 지금 유효한 access 토큰. 저장소 쓰기(비동기)가 끝나기 전에도 바로 바뀐 값을 읽을 수 있도록 state와 별도로
+  // 동기적으로 갱신한다 — 세대가 바뀌어 버려지는 재발급이 "그 사이 들어온 새 세션의 토큰"을 돌려줄 때 쓴다.
+  const currentAccessToken = useRef<string | null>(null);
 
   useEffect(() => {
     getSecureItem(ACCESS_TOKEN_KEY)
-      .then((token) => setAccessToken(token))
+      .then((token) => {
+        currentAccessToken.current = token;
+        setAccessToken(token);
+      })
       .finally(() => setIsLoading(false));
   }, []);
 
   const persistTokens = async (tokens: { accessToken: string; refreshToken: string }) => {
+    currentAccessToken.current = tokens.accessToken;
     await Promise.all([
       setSecureItem(ACCESS_TOKEN_KEY, tokens.accessToken),
       setSecureItem(REFRESH_TOKEN_KEY, tokens.refreshToken),
@@ -59,6 +68,7 @@ export function SessionProvider({ children }: PropsWithChildren) {
   };
 
   const clearLocalTokens = async () => {
+    currentAccessToken.current = null;
     setAccessToken(null);
     await Promise.all([deleteSecureItem(ACCESS_TOKEN_KEY), deleteSecureItem(REFRESH_TOKEN_KEY)]);
   };
@@ -66,6 +76,13 @@ export function SessionProvider({ children }: PropsWithChildren) {
   const signIn = async (email: string, password: string) => {
     sessionGeneration.current += 1;
     const tokens = await login({ email, password });
+    await persistTokens(tokens);
+  };
+
+  const adoptTokens = async (tokens: { accessToken: string; refreshToken: string }) => {
+    // 서버가 이 토큰을 발급하면서 기존 refresh 토큰을 전부 폐기했다. 진행 중이던 재발급이 옛 토큰으로 늦게
+    // 끝나 새 토큰을 덮어쓰지 않도록 세대를 올린다.
+    sessionGeneration.current += 1;
     await persistTokens(tokens);
   };
 
@@ -97,10 +114,11 @@ export function SessionProvider({ children }: PropsWithChildren) {
     try {
       const tokens = await reissue({ refreshToken });
       if (generation !== sessionGeneration.current) {
-        // 재발급 중에 로그아웃(또는 다른 계정으로 로그인)했다. 새 토큰은 저장하지 않고, 서버가 방금 회전시켜 준
-        // refresh 토큰도 폐기해 살아 있는 토큰이 남지 않게 한다.
+        // 재발급 중에 세션이 바뀌었다(로그아웃, 다른 계정 로그인, 웹이 넘긴 새 토큰 쌍). 이 결과는 저장하지 않고,
+        // 서버가 방금 회전시켜 준 refresh 토큰도 폐기해 살아 있는 토큰이 남지 않게 한다. 기다리던 요청들에는
+        // 새 세션의 토큰을 돌려준다 — 로그아웃했다면 null이다.
         await logout({ refreshToken: tokens.refreshToken }).catch(() => undefined);
-        return null;
+        return currentAccessToken.current;
       }
       await persistTokens(tokens);
       return tokens.accessToken;
@@ -111,6 +129,12 @@ export function SessionProvider({ children }: PropsWithChildren) {
         generation === sessionGeneration.current
       ) {
         await clearLocalTokens();
+      }
+      if (generation !== sessionGeneration.current) {
+        // 재발급 중에 세션이 바뀌었다. 비밀번호 변경(adoptTokens)으로 옛 refresh 토큰이 서버에서 폐기돼 이 재발급이
+        // 거절된 경우가 대표적이다 — 실패가 아니라, 이 재발급을 기다리던 요청들이 새 세션의 토큰으로 재시도하면 된다.
+        // 로그아웃한 경우라면 null이다.
+        return currentAccessToken.current;
       }
       // 네트워크 오류나 서버 일시 장애는 로그아웃시키지 않는다. 토큰을 그대로 두므로 웹의 다음 요청이 다시
       // 401을 받으면 재발급을 또 시도하고, 연결이 돌아오면 그때 성공한다.
@@ -129,7 +153,7 @@ export function SessionProvider({ children }: PropsWithChildren) {
 
   return (
     <SessionContext.Provider
-      value={{ accessToken, isLoading, signIn, signUpAndSignIn, signOut, refreshSession }}>
+      value={{ accessToken, isLoading, signIn, signUpAndSignIn, signOut, refreshSession, adoptTokens }}>
       {children}
     </SessionContext.Provider>
   );

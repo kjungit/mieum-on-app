@@ -41,3 +41,6 @@ example
 # generated native folders
 /ios
 /android
+
+# 앱 설정(API/웹 주소 등). 값이 환경마다 다르고 저장소에 올리지 않는다.
+.env

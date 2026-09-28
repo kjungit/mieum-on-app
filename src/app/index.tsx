@@ -61,13 +61,13 @@ export default function WebViewScreen() {
     }
   };
 
-  // 웹이 401을 받으면 곧바로 로그아웃시키지 않고 먼저 재발급을 시도한다. 성공하면 새 토큰을 웹에 넘겨 이후
-  // 요청부터 쓰게 하고, 재발급까지 거절되면 refreshSession이 이미 로그아웃시켰으므로 로그인 화면으로 넘어간다.
+  // 웹이 401을 받으면 곧바로 로그아웃시키지 않고 먼저 재발급을 시도한다. 성공하면 새 토큰을 웹에 넘겨 실패한
+  // 요청을 재시도하게 하고, 실패하면 TOKEN_REFRESH_FAILED로 알려 웹이 기다리지 않고 바로 실패 처리하게 한다.
+  // 서버가 세션을 거절한 경우엔 refreshSession이 이미 로그아웃시켜 곧 로그인 화면으로 넘어가지만, 그 전에
+  // 웹이 기다리던 요청도 정리되도록 똑같이 알린다.
   const handleAuthExpired = async () => {
     const newAccessToken = await refreshSession();
-    if (newAccessToken) {
-      sendToWeb({ type: 'TOKEN_REFRESH', token: newAccessToken });
-    }
+    sendToWeb(newAccessToken ? { type: 'TOKEN_REFRESH', token: newAccessToken } : { type: 'TOKEN_REFRESH_FAILED' });
   };
 
   const handleMessage = (event: WebViewMessageEvent) => {

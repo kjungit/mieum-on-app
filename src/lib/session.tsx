@@ -21,6 +21,8 @@ interface SessionContextValue {
    * (refresh 토큰 없음/만료/폐기, 탈퇴 계정) 로그아웃한 뒤 null을 돌려준다.
    */
   refreshSession: () => Promise<string | null>;
+  /** 웹이 서버에서 받은 새 토큰 쌍(비밀번호 변경 등)으로 세션을 교체한다. */
+  adoptTokens: (tokens: { accessToken: string; refreshToken: string }) => Promise<void>;
 }
 
 const SessionContext = createContext<SessionContextValue | null>(null);
@@ -66,6 +68,13 @@ export function SessionProvider({ children }: PropsWithChildren) {
   const signIn = async (email: string, password: string) => {
     sessionGeneration.current += 1;
     const tokens = await login({ email, password });
+    await persistTokens(tokens);
+  };
+
+  const adoptTokens = async (tokens: { accessToken: string; refreshToken: string }) => {
+    // 서버가 이 토큰을 발급하면서 기존 refresh 토큰을 전부 폐기했다. 진행 중이던 재발급이 옛 토큰으로 늦게
+    // 끝나 새 토큰을 덮어쓰지 않도록 세대를 올린다.
+    sessionGeneration.current += 1;
     await persistTokens(tokens);
   };
 
@@ -129,7 +138,7 @@ export function SessionProvider({ children }: PropsWithChildren) {
 
   return (
     <SessionContext.Provider
-      value={{ accessToken, isLoading, signIn, signUpAndSignIn, signOut, refreshSession }}>
+      value={{ accessToken, isLoading, signIn, signUpAndSignIn, signOut, refreshSession, adoptTokens }}>
       {children}
     </SessionContext.Provider>
   );

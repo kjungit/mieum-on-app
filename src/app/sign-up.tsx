@@ -20,10 +20,18 @@ export default function SignUpScreen() {
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
   const [isSubmitting, setIsSubmitting] = useState(false);
 
-  const canSubmit = useMemo(
-    () => email.length > 0 && password.length >= 8 && nickname.length > 0,
-    [email, password, nickname],
-  );
+  // 서버 SignUpRequest와 같은 제약(비밀번호 8~64자, 닉네임 공백 제외 1~20자). 여기서 막지 않으면 400이 나서야
+  // 알 수 있다.
+  const canSubmit = useMemo(() => {
+    const trimmedNickname = nickname.trim();
+    return (
+      email.trim().length > 0 &&
+      password.length >= 8 &&
+      password.length <= 64 &&
+      trimmedNickname.length > 0 &&
+      trimmedNickname.length <= 20
+    );
+  }, [email, password, nickname]);
 
   const handleSubmit = async () => {
     setErrorMessage(null);
@@ -61,15 +69,17 @@ export default function SignUpScreen() {
       <TextField
         value={password}
         onChangeText={setPassword}
-        placeholder="비밀번호 (8자 이상)"
+        placeholder="비밀번호 (8~64자)"
         secureTextEntry
+        maxLength={64}
         autoCapitalize="none"
         errorMessage={fieldErrors.password}
       />
       <TextField
         value={nickname}
         onChangeText={setNickname}
-        placeholder="닉네임"
+        placeholder="닉네임 (20자 이하)"
+        maxLength={20}
         errorMessage={fieldErrors.nickname}
       />
 

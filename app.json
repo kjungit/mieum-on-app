@@ -19,9 +19,6 @@
         "monochromeImage": "./assets/images/android-icon-monochrome.png"
       },
       "predictiveBackGestureEnabled": false,
-      "permissions": [
-        "android.permission.RECORD_AUDIO"
-      ],
       "package": "com.anonymous.mieumonapp"
     },
     "web": {
@@ -45,7 +42,8 @@
       [
         "expo-image-picker",
         {
-          "cameraPermission": "미음:ON이 원재료 성분표를 촬영하기 위해 카메라를 사용합니다."
+          "cameraPermission": "미음:ON이 원재료 성분표를 촬영하기 위해 카메라를 사용합니다.",
+          "microphonePermission": false
         }
       ]
     ],

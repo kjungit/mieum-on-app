@@ -1,0 +1,1081 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet data-dc-atomics><meta name="design_doc_mode" content="canvas"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin=""><link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet"><style>body{margin:0;background:#EFECE6}a{color:#1F7A5E}a:hover{color:#165944}@keyframes mo-pulse{0%,100%{opacity:.35}50%{opacity:1}}@keyframes mo-scan{0%{transform:translateY(0)}100%{transform:translateY(150px)}}</style></helmet>
+<div style="min-height:100vh;box-sizing:border-box;padding:44px 40px 64px;display:flex;flex-direction:column;align-items:center;gap:26px;font-family:'Noto Sans KR',system-ui,sans-serif;background:#EFECE6">
+<div style="width:100%;max-width:960px;display:flex;flex-direction:column;gap:8px">
+<div style="display:flex;gap:8px;align-items:center"><span style="font:700 10px/1 ui-monospace,Menlo,monospace;letter-spacing:.08em;padding:5px 8px;border-radius:5px;background:#16181A;color:#fff">PROTOTYPE</span><span style="font:500 11px/1 ui-monospace,Menlo,monospace;letter-spacing:.06em;padding:5px 8px;border-radius:5px;background:rgba(22,24,26,.07);color:rgba(22,24,26,.6)">P0 · 기능정의서 v2 16장</span></div>
+<h1 style="margin:2px 0 0;font:900 30px/1.25 'Noto Sans KR',sans-serif;letter-spacing:-.02em;color:#16181A">미음:ON — 아이 기준 식품 분석 앱</h1>
+<p style="margin:0;max-width:640px;font:400 14px/1.7 'Noto Sans KR',sans-serif;color:rgba(22,24,26,.6);text-wrap:pretty">온보딩부터 홈 · 탐색 · 촬영 · 마이 4개 탭, 제품 상세와 분석 근거, 제품 비교까지 눌러볼 수 있습니다. 알레르기 상태나 주의 성분을 바꾸면 모든 등급이 즉시 다시 계산됩니다. 아이콘은 Lucide, 그래프는 SVG로 직접 렌더합니다.</p>
+</div>
+<x-import component-from-global-scope="IOSDevice" from="./ios-frame.jsx" width="402" height="874" style="width:402px;height:874px;flex:none" hint-size="402px,874px">
+<div style="height:874px;max-height:874px;position:relative;display:flex;flex-direction:column;background:#FAF9F6;color:#16181A;font-family:'Noto Sans KR',system-ui,sans-serif;-webkit-font-smoothing:antialiased;overflow:hidden">
+
+<sc-if value="{{isStack}}" hint-placeholder-val="{{false}}">
+<div style="padding:58px 8px 6px;display:flex;align-items:center;gap:4px;background:#FAF9F6;border-bottom:1px solid rgba(22,24,26,.06)">
+<div onClick="{{goBack}}" style="width:40px;height:40px;display:flex;align-items:center;justify-content:center;cursor:pointer;font:400 22px/1 sans-serif;color:#16181A" style-hover="opacity:.55">‹</div>
+<div style="flex:1;font:700 15px/1.4 'Noto Sans KR',sans-serif;text-align:center;letter-spacing:-.01em">{{stackTitle}}</div>
+<div style="width:40px"></div>
+</div>
+</sc-if>
+
+<div style="flex:1 1 0;min-height:0;overflow-y:auto;overflow-x:hidden">
+
+<sc-if value="{{isHome}}" hint-placeholder-val="{{true}}">
+<div style="padding:58px 20px 112px">
+<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:22px">
+<div style="display:flex;align-items:baseline;gap:7px"><span style="font:900 22px/1 'Noto Sans KR',sans-serif;letter-spacing:-.04em;color:#1F7A5E">ㅁ:ON</span><span style="font:500 11px/1 'Noto Sans KR',sans-serif;color:rgba(22,24,26,.42)">미음:ON</span></div>
+<div style="width:34px;height:34px;border-radius:99px;background:#fff;border:1px solid rgba(22,24,26,.08);display:flex;align-items:center;justify-content:center;font:500 13px/1 sans-serif;color:rgba(22,24,26,.5);cursor:pointer">···</div>
+</div>
+<p style="margin:0 0 20px;font:700 24px/1.45 'Noto Sans KR',sans-serif;letter-spacing:-.03em;text-wrap:pretty">우리 아이가 먹는 것,<br>먹기 전에 살펴보세요.</p>
+
+<div style="display:flex;gap:8px;margin-bottom:14px;overflow:auto;padding-bottom:2px">
+<sc-for list="{{childChips}}" as="c" hint-placeholder-count="2">
+<div onClick="{{c.onSelect}}" style="flex:none;display:flex;align-items:center;gap:9px;padding:9px 14px 9px 10px;border-radius:99px;cursor:pointer;background: {{c.bg}};border:1px solid {{c.border}}">
+<div style="width:28px;height:28px;border-radius:99px;display:flex;align-items:center;justify-content:center;font:700 12px/1 'Noto Sans KR',sans-serif;background: {{c.avatarBg}};color: {{c.avatarFg}}">{{c.initial}}</div>
+<div style="display:flex;flex-direction:column;gap:2px"><span style="font:700 13px/1 'Noto Sans KR',sans-serif;color: {{c.fg}}">{{c.name}}</span><span style="font:400 11px/1 'Noto Sans KR',sans-serif;color: {{c.sub}}">{{c.age}}</span></div>
+</div>
+</sc-for>
+<div onClick="{{goChildren}}" style="flex:none;display:flex;align-items:center;padding:0 16px;border-radius:99px;border:1px dashed rgba(22,24,26,.2);font:500 12px/1 'Noto Sans KR',sans-serif;color:rgba(22,24,26,.5);cursor:pointer">아이 추가</div>
+</div>
+
+<div style="background:#fff;border:1px solid rgba(22,24,26,.07);border-radius:18px;padding:16px 18px;margin-bottom:16px;box-shadow:0 2px 10px rgba(22,24,26,.03)">
+<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px">
+<span style="font:700 13px/1 'Noto Sans KR',sans-serif">{{childName}} 기준으로 분석해요</span>
+<span onClick="{{goAllergy}}" style="font:500 11px/1 'Noto Sans KR',sans-serif;color:#1F7A5E;cursor:pointer">알레르기 관리 ›</span>
+</div>
+<div style="display:flex;flex-wrap:wrap;gap:6px">
+<sc-for list="{{childTags}}" as="t" hint-placeholder-count="3">
+<span style="display:inline-flex;align-items:center;gap:6px;padding:6px 10px;border-radius:8px;font:500 11.5px/1 'Noto Sans KR',sans-serif;background: {{t.tint}};color: {{t.color}}"><span style="display:block;width:6px;height:6px;border-radius:99px;background: {{t.color}}"></span>{{t.label}}</span>
+</sc-for>
+</div>
+</div>
+
+<div style="display:flex;gap:10px;margin-bottom:26px">
+<div onClick="{{goSearch}}" style="flex:1;cursor:pointer;border-radius:18px;padding:18px 16px 16px;background: {{accent}};color:#fff;display:flex;flex-direction:column;gap:24px" style-hover="filter:brightness(1.06)">
+<span style="display:block;width:26px;height:26px;background:rgba(255,255,255,.9);-webkit-mask:url(https://cdn.jsdelivr.net/npm/lucide-static@0.544.0/icons/search.svg) center/contain no-repeat;mask:url(https://cdn.jsdelivr.net/npm/lucide-static@0.544.0/icons/search.svg) center/contain no-repeat"></span>
+<div><div style="font:700 15px/1.3 'Noto Sans KR',sans-serif">제품 검색</div><div style="font:400 11.5px/1.4 'Noto Sans KR',sans-serif;color:rgba(255,255,255,.72)">제품명 · 브랜드 · 제조사</div></div>
+</div>
+<div onClick="{{goScan}}" style="flex:1;cursor:pointer;border-radius:18px;padding:18px 16px 16px;background:#16181A;color:#fff;display:flex;flex-direction:column;gap:24px" style-hover="filter:brightness(1.25)">
+<span style="display:block;width:26px;height:26px;background:rgba(255,255,255,.9);-webkit-mask:url(https://cdn.jsdelivr.net/npm/lucide-static@0.544.0/icons/camera.svg) center/contain no-repeat;mask:url(https://cdn.jsdelivr.net/npm/lucide-static@0.544.0/icons/camera.svg) center/contain no-repeat"></span>
+<div><div style="font:700 15px/1.3 'Noto Sans KR',sans-serif">원재료 촬영</div><div style="font:400 11.5px/1.4 'Noto Sans KR',sans-serif;color:rgba(255,255,255,.6)">DB에 없는 제품도 분석</div></div>
+</div>
+</div>
+
+<div style="display:flex;align-items:baseline;justify-content:space-between;margin-bottom:12px">
+<span style="font:700 15px/1 'Noto Sans KR',sans-serif;letter-spacing:-.02em">최근 본 제품</span>
+<span onClick="{{goRecent}}" style="font:500 11px/1 'Noto Sans KR',sans-serif;color:#1F7A5E;cursor:pointer">전체보기 ›</span>
+</div>
+<div style="display:flex;flex-direction:column;gap:8px">
+<sc-for list="{{recentCards}}" as="p" hint-placeholder-count="3">
+<div onClick="{{p.onOpen}}" style="display:flex;gap:12px;align-items:center;padding:12px;background:#fff;border:1px solid rgba(22,24,26,.07);border-radius:16px;cursor:pointer" style-hover="border-color:rgba(31,122,94,.35)">
+<div style="width:56px;height:56px;border-radius:12px;flex:none;background:repeating-linear-gradient(135deg,#EDEAE3 0 6px,#F6F4EF 6px 12px);display:flex;align-items:center;justify-content:center;font:400 7px/1 ui-monospace,Menlo,monospace;color:rgba(22,24,26,.35)">product</div>
+<div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:4px">
+<span style="font:400 11px/1 'Noto Sans KR',sans-serif;color:rgba(22,24,26,.45)">{{p.brand}}</span>
+<span style="font:700 13.5px/1.35 'Noto Sans KR',sans-serif;letter-spacing:-.01em">{{p.name}}</span>
+<span style="font:400 11px/1.3 'Noto Sans KR',sans-serif;color:rgba(22,24,26,.5)">{{p.reason}}</span>
+</div>
+<div style="flex:none;display:flex;flex-direction:column;align-items:flex-end;gap:8px">
+<span style="padding:6px 10px;border-radius:8px;font:700 11px/1 'Noto Sans KR',sans-serif;background: {{p.tint}};color: {{p.color}}">{{p.gradeShort}}</span>
+<span onClick="{{p.onFav}}" style="font:400 15px/1 sans-serif;cursor:pointer;color: {{p.favColor}}">{{p.fav}}</span>
+</div>
+</div>
+</sc-for>
+</div>
+<div onClick="{{goCompare}}" style="margin-top:12px;display:flex;align-items:center;gap:10px;padding:14px 16px;border-radius:16px;background:#fff;border:1px solid rgba(22,24,26,.07);cursor:pointer" style-hover="border-color:rgba(31,122,94,.35)">
+<span style="flex:1;font:700 13px/1 'Noto Sans KR',sans-serif">제품 비교함</span>
+<span style="font:500 11px/1 'Noto Sans KR',sans-serif;color:rgba(22,24,26,.45)">{{compareCount}}/2</span>
+<span style="font:400 15px/1 sans-serif;color:rgba(22,24,26,.25)">›</span>
+</div>
+<sc-if value="{{showDisclaimer}}" hint-placeholder-val="{{true}}">
+<p style="margin:20px 2px 0;font:400 10.5px/1.6 'Noto Sans KR',sans-serif;color:rgba(22,24,26,.38)">※ 이 정보는 의료적 진단을 대신하지 않습니다. 구매·섭취 전 제품 포장지의 표시사항을 반드시 확인해 주세요.</p>
+</sc-if>
+</div>
+</sc-if>
+
+<sc-if value="{{isSearch}}" hint-placeholder-val="{{false}}">
+<div style="padding:58px 20px 112px">
+<p style="margin:0 0 16px;font:900 22px/1.3 'Noto Sans KR',sans-serif;letter-spacing:-.03em">탐색</p>
+<div style="display:flex;align-items:center;gap:10px;padding:13px 16px;background:#fff;border:1px solid rgba(22,24,26,.1);border-radius:14px;margin-bottom:14px">
+<span style="display:block;width:18px;height:18px;flex:none;background:rgba(22,24,26,.4);-webkit-mask:url(https://cdn.jsdelivr.net/npm/lucide-static@0.544.0/icons/search.svg) center/contain no-repeat;mask:url(https://cdn.jsdelivr.net/npm/lucide-static@0.544.0/icons/search.svg) center/contain no-repeat"></span>
+<input value="{{query}}" onChange="{{onQuery}}" placeholder="제품명, 브랜드, 제조사로 검색" style="flex:1;border:none;outline:none;background:transparent;font:500 14px/1.2 'Noto Sans KR',sans-serif;color:#16181A"></input>
+</div>
+<div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:22px">
+<sc-for list="{{quickChips}}" as="q" hint-placeholder-count="4">
+<span onClick="{{q.onPick}}" style="padding:8px 12px;border-radius:99px;background:#fff;border:1px solid rgba(22,24,26,.1);font:500 12px/1 'Noto Sans KR',sans-serif;color:rgba(22,24,26,.65);cursor:pointer" style-hover="border-color:rgba(31,122,94,.4);color:#1F7A5E">{{q.label}}</span>
+</sc-for>
+</div>
+<div style="display:flex;align-items:baseline;justify-content:space-between;margin-bottom:10px">
+<span style="font:700 13px/1 'Noto Sans KR',sans-serif">검색 결과 {{resultCount}}건</span>
+<span style="font:400 11px/1 'Noto Sans KR',sans-serif;color:rgba(22,24,26,.42)">{{childName}} 기준 등급 표시</span>
+</div>
+<div style="display:flex;flex-direction:column;gap:8px">
+<sc-for list="{{searchResults}}" as="p" hint-placeholder-count="4">
+<div onClick="{{p.onOpen}}" style="display:flex;gap:12px;align-items:center;padding:12px;background:#fff;border:1px solid rgba(22,24,26,.07);border-radius:16px;cursor:pointer" style-hover="border-color:rgba(31,122,94,.35)">
+<div style="width:52px;height:52px;border-radius:12px;flex:none;background:repeating-linear-gradient(135deg,#EDEAE3 0 6px,#F6F4EF 6px 12px);display:flex;align-items:center;justify-content:center;font:400 7px/1 ui-monospace,Menlo,monospace;color:rgba(22,24,26,.35)">product</div>
+<div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:3px">
+<span style="font:400 11px/1 'Noto Sans KR',sans-serif;color:rgba(22,24,26,.45)">{{p.brand}} · {{p.category}}</span>
+<span style="font:700 13.5px/1.35 'Noto Sans KR',sans-serif">{{p.name}}</span>
+<span style="font:400 11px/1.3 'Noto Sans KR',sans-serif;color: {{p.color}}">{{p.reason}}</span>
+</div>
+<span style="flex:none;width:10px;height:10px;border-radius:99px;background: {{p.color}}"></span>
+</div>
+</sc-for>
+</div>
+<div style="margin-top:16px;padding:18px;border-radius:16px;border:1px dashed rgba(22,24,26,.16);text-align:center">
+<p style="margin:0 0 12px;font:400 12px/1.6 'Noto Sans KR',sans-serif;color:rgba(22,24,26,.55)">찾는 제품이 없나요?<br>원재료 표시면을 찍으면 바로 분석할 수 있어요.</p>
+<span onClick="{{goScan}}" style="display:inline-block;padding:10px 18px;border-radius:99px;background:#16181A;color:#fff;font:700 12px/1 'Noto Sans KR',sans-serif;cursor:pointer">원재료 촬영하기</span>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{isDetail}}" hint-placeholder-val="{{false}}">
+<div style="padding:0 0 130px">
+<div style="padding:20px;background:#fff;border-bottom:1px solid rgba(22,24,26,.06);display:flex;gap:14px">
+<div style="width:88px;height:88px;border-radius:14px;flex:none;background:repeating-linear-gradient(135deg,#EDEAE3 0 7px,#F6F4EF 7px 14px);display:flex;align-items:center;justify-content:center;font:400 8px/1 ui-monospace,Menlo,monospace;color:rgba(22,24,26,.35)">product shot</div>
+<div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:5px">
+<span style="font:400 11.5px/1 'Noto Sans KR',sans-serif;color:rgba(22,24,26,.45)">{{product.brand}} · {{product.maker}}</span>
+<span style="font:700 17px/1.35 'Noto Sans KR',sans-serif;letter-spacing:-.02em">{{product.name}}</span>
+<span style="font:400 11px/1.4 'Noto Sans KR',sans-serif;color:rgba(22,24,26,.45)">{{product.category}} · 권장 {{product.ageLabel}}</span>
+<span style="font:400 10.5px/1.4 ui-monospace,Menlo,monospace;color:rgba(22,24,26,.35)">{{product.barcodeLabel}}</span>
+</div>
+<div onClick="{{onToggleFav}}" style="flex:none;width:38px;height:38px;border-radius:99px;display:flex;align-items:center;justify-content:center;cursor:pointer;font:400 17px/1 sans-serif;background: {{favBg}};border:1px solid rgba(22,24,26,.08);color: {{favColor}}">★</div>
+</div>
+
+<div style="padding:20px 20px 0">
+<div style="border-radius:20px;padding:20px;background: {{overall.tint}};border:1px solid {{overall.border}}">
+<div style="display:flex;align-items:center;gap:9px;margin-bottom:12px">
+<span style="display:block;width:22px;height:22px;background: {{overall.color}};-webkit-mask: {{overall.mask}};mask: {{overall.mask}}"></span>
+<span style="font:900 20px/1.2 'Noto Sans KR',sans-serif;letter-spacing:-.03em;color: {{overall.color}}">{{overall.label}}</span>
+</div>
+<p style="margin:0 0 14px;font:400 13px/1.75 'Noto Sans KR',sans-serif;color:rgba(22,24,26,.78);text-wrap:pretty">{{overall.ai}}</p>
+<div style="display:flex;align-items:center;gap:7px;padding-top:12px;border-top:1px solid rgba(22,24,26,.08)">
+<span style="font:500 10px/1 ui-monospace,Menlo,monospace;color:rgba(22,24,26,.4)">규칙 판정 즉시 · AI 설명 캐시</span>
+<span style="font:400 10px/1 'Noto Sans KR',sans-serif;color:rgba(22,24,26,.35)">· {{overall.hash}}</span>
+</div>
+</div>
+</div>
+
+<div style="padding:22px 20px 0">
+<p style="margin:0 0 10px;font:700 15px/1 'Noto Sans KR',sans-serif;letter-spacing:-.02em">분석 항목 4가지</p>
+<div style="background:#fff;border:1px solid rgba(22,24,26,.07);border-radius:18px;overflow:hidden">
+<sc-for list="{{analysisRows}}" as="r" hint-placeholder-count="4">
+<div style="padding:15px 16px;border-bottom:1px solid rgba(22,24,26,.05);display:flex;gap:12px;align-items:flex-start">
+<span style="display:block;width:17px;height:17px;margin-top:2px;flex:none;background: {{r.color}};-webkit-mask: {{r.mask}};mask: {{r.mask}}"></span>
+<div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:4px">
+<div style="display:flex;align-items:center;gap:8px"><span style="font:700 13px/1 'Noto Sans KR',sans-serif">{{r.label}}</span><span style="font:500 10.5px/1 'Noto Sans KR',sans-serif;padding:4px 7px;border-radius:6px;background: {{r.tint}};color: {{r.color}}">{{r.gradeShort}}</span></div>
+<span style="font:400 12px/1.6 'Noto Sans KR',sans-serif;color:rgba(22,24,26,.6);text-wrap:pretty">{{r.text}}</span>
+</div>
+<span onClick="{{r.onEvidence}}" style="flex:none;font:500 11px/1 'Noto Sans KR',sans-serif;color:#1F7A5E;cursor:pointer;padding-top:2px">근거 ›</span>
+</div>
+</sc-for>
+</div>
+</div>
+
+<div style="padding:22px 20px 0">
+<p style="margin:0 0 4px;font:700 15px/1 'Noto Sans KR',sans-serif;letter-spacing:-.02em">원재료 {{ingredientCount}}개</p>
+<p style="margin:0 0 12px;font:400 11px/1.5 'Noto Sans KR',sans-serif;color:rgba(22,24,26,.42)">표시 순서는 함량 순입니다. 색이 있는 성분은 {{childName}} 기준 확인이 필요한 성분이에요.</p>
+<div style="background:#fff;border:1px solid rgba(22,24,26,.07);border-radius:18px;padding:16px;margin-bottom:12px">
+<div style="display:flex;height:12px;border-radius:99px;overflow:hidden;gap:2px;margin-bottom:12px">
+<sc-for list="{{mixSegs}}" as="s" hint-placeholder-count="3">
+<span style="display:block;width: {{s.width}};background: {{s.color}}"></span>
+</sc-for>
+</div>
+<div style="display:flex;flex-wrap:wrap;gap:12px">
+<sc-for list="{{mixSegs}}" as="s" hint-placeholder-count="3">
+<div style="display:flex;align-items:center;gap:6px"><span style="display:block;width:8px;height:8px;border-radius:99px;background: {{s.color}}"></span><span style="font:500 11px/1 'Noto Sans KR',sans-serif;color:rgba(22,24,26,.6)">{{s.label}} {{s.count}}</span></div>
+</sc-for>
+</div>
+</div>
+<div style="display:flex;flex-wrap:wrap;gap:7px">
+<sc-for list="{{ingredients}}" as="g" hint-placeholder-count="6">
+<span style="display:inline-flex;align-items:center;gap:7px;padding:9px 12px;border-radius:10px;font:500 12px/1 'Noto Sans KR',sans-serif;background: {{g.tint}};color: {{g.color}};border:1px solid {{g.border}}">{{g.name}}<span style="font:400 10px/1 'Noto Sans KR',sans-serif;opacity:.75">{{g.note}}</span></span>
+</sc-for>
+</div>
+</div>
+
+<div style="padding:22px 20px 0">
+<p style="margin:0 0 4px;font:700 15px/1 'Noto Sans KR',sans-serif;letter-spacing:-.02em">영양정보 <span style="font:400 11px/1 'Noto Sans KR',sans-serif;color:rgba(22,24,26,.42)">100g 기준</span></p>
+<p style="margin:0 0 12px;font:400 11px/1.5 'Noto Sans KR',sans-serif;color:rgba(22,24,26,.42)">영유아 기준 대비 비율이에요. 100%를 넘으면 주의로 표시합니다.</p>
+<div style="background:#fff;border:1px solid rgba(22,24,26,.07);border-radius:18px;padding:16px;margin-bottom:10px;display:flex;flex-direction:column;gap:13px">
+<sc-for list="{{nutBars}}" as="b" hint-placeholder-count="4">
+<div style="display:flex;flex-direction:column;gap:6px">
+<div style="display:flex;align-items:baseline;gap:8px">
+<span style="flex:1;font:700 12px/1 'Noto Sans KR',sans-serif;color:rgba(22,24,26,.72)">{{b.label}}</span>
+<span style="font:500 11px/1 'Noto Sans KR',sans-serif;color:rgba(22,24,26,.45)">{{b.value}}</span>
+<span style="font:700 11px/1 ui-monospace,Menlo,monospace;color: {{b.pctColor}}">{{b.pct}}</span>
+</div>
+<div style="position:relative;height:9px;border-radius:99px;background:#F1EFEA;overflow:hidden">
+<span style="position:absolute;left:0;top:0;bottom:0;border-radius:99px;width: {{b.width}};background: {{b.color}}"></span>
+<span style="position:absolute;left:76.9%;top:-2px;bottom:-2px;width:2px;background:rgba(22,24,26,.35)"></span>
+</div>
+</div>
+</sc-for>
+<div style="display:flex;align-items:center;gap:7px;padding-top:2px"><span style="display:block;width:2px;height:11px;background:rgba(22,24,26,.35)"></span><span style="font:400 10px/1 'Noto Sans KR',sans-serif;color:rgba(22,24,26,.4)">세로선 = 영유아 기준 100%</span></div>
+</div>
+<div style="background:#fff;border:1px solid rgba(22,24,26,.07);border-radius:18px;padding:4px 16px">
+<sc-for list="{{nutritionRows}}" as="n" hint-placeholder-count="6">
+<div style="display:flex;align-items:center;justify-content:space-between;padding:12px 0;border-bottom:1px solid rgba(22,24,26,.05)">
+<span style="font:500 12.5px/1 'Noto Sans KR',sans-serif;color:rgba(22,24,26,.7)">{{n.label}}</span>
+<div style="display:flex;align-items:center;gap:8px"><span style="font:400 10.5px/1 'Noto Sans KR',sans-serif;color: {{n.color}}">{{n.note}}</span><span style="font:700 13px/1 'Noto Sans KR',sans-serif">{{n.value}}</span></div>
+</div>
+</sc-for>
+</div>
+</div>
+
+<sc-if value="{{hasAlternatives}}" hint-placeholder-val="{{true}}">
+<div style="padding:24px 20px 0">
+<p style="margin:0 0 4px;font:700 15px/1 'Noto Sans KR',sans-serif;letter-spacing:-.02em">대체 제품 추천</p>
+<p style="margin:0 0 12px;font:400 11px/1.5 'Noto Sans KR',sans-serif;color:rgba(22,24,26,.42);text-wrap:pretty">{{childName}} 기준으로 이 제품보다 등급이 높은 제품이에요. 판정 등급 순으로만 정렬하며 제휴·광고는 반영하지 않습니다.</p>
+<div style="display:flex;flex-direction:column;gap:8px">
+<sc-for list="{{alternatives}}" as="a" hint-placeholder-count="2">
+<div onClick="{{a.onOpen}}" style="display:flex;gap:12px;align-items:center;padding:12px;background:#fff;border:1px solid rgba(22,24,26,.07);border-radius:16px;cursor:pointer" style-hover="border-color:rgba(31,122,94,.35)">
+<div style="width:48px;height:48px;border-radius:11px;flex:none;background:repeating-linear-gradient(135deg,#EDEAE3 0 6px,#F6F4EF 6px 12px)"></div>
+<div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:3px">
+<span style="font:400 11px/1 'Noto Sans KR',sans-serif;color:rgba(22,24,26,.45)">{{a.brand}}</span>
+<span style="font:700 13px/1.35 'Noto Sans KR',sans-serif">{{a.name}}</span>
+<span style="font:400 10.5px/1.3 ui-monospace,Menlo,monospace;color:rgba(22,24,26,.4)">{{a.why}}</span>
+</div>
+<span style="flex:none;padding:6px 10px;border-radius:8px;font:700 11px/1 'Noto Sans KR',sans-serif;background: {{a.tint}};color: {{a.color}}">{{a.gradeShort}}</span>
+</div>
+</sc-for>
+</div>
+</div>
+</sc-if>
+<div style="padding:22px 20px 0;display:flex;gap:8px">
+<span onClick="{{onToggleCompare}}" style="flex:1;text-align:center;padding:15px;border-radius:14px;border:1px solid rgba(22,24,26,.12);background:#fff;font:700 12.5px/1 'Noto Sans KR',sans-serif;color:rgba(22,24,26,.7);cursor:pointer" style-hover="border-color:rgba(31,122,94,.4);color:#1F7A5E">{{compareLabel}}</span>
+<span onClick="{{goCompare}}" style="flex:1;text-align:center;padding:15px;border-radius:14px;background:#16181A;color:#fff;font:700 12.5px/1 'Noto Sans KR',sans-serif;cursor:pointer">비교함 보기 ({{compareCount}}/2)</span>
+</div>
+
+<sc-if value="{{showDisclaimer}}" hint-placeholder-val="{{true}}">
+<p style="margin:22px 22px 0;font:400 10.5px/1.6 'Noto Sans KR',sans-serif;color:rgba(22,24,26,.38)">※ 이 정보는 의료적 진단을 대신하지 않습니다. 알레르기가 의심되면 의료 전문가와 상담해 주세요.</p>
+</sc-if>
+</div>
+</sc-if>
+
+<sc-if value="{{isScan}}" hint-placeholder-val="{{false}}">
+<div style="min-height:100%;background:#14171A;padding:58px 20px 112px;display:flex;flex-direction:column">
+<p style="margin:0 0 4px;font:900 22px/1.3 'Noto Sans KR',sans-serif;color:#fff;letter-spacing:-.03em">{{scanTitle}}</p>
+<p style="margin:0 0 16px;font:400 12px/1.6 'Noto Sans KR',sans-serif;color:rgba(255,255,255,.55)">{{scanDesc}}</p>
+<div style="display:flex;gap:4px;padding:4px;border-radius:12px;background:rgba(255,255,255,.09);margin-bottom:18px">
+<sc-for list="{{scanModes}}" as="m" hint-placeholder-count="2">
+<span onClick="{{m.onPick}}" style="flex:1;display:flex;align-items:center;justify-content:center;gap:6px;padding:11px 0;border-radius:9px;cursor:pointer;font:700 12px/1 'Noto Sans KR',sans-serif;background: {{m.bg}};color: {{m.fg}}">{{m.label}}<span style="font:500 9px/1 ui-monospace,Menlo,monospace;opacity:.5">{{m.tag}}</span></span>
+</sc-for>
+</div>
+<div style="position:relative;border-radius:20px;overflow:hidden;height:340px;background:repeating-linear-gradient(160deg,#22272B 0 10px,#1B2024 10px 20px);display:flex;align-items:center;justify-content:center">
+<span style="font:400 9px/1 ui-monospace,Menlo,monospace;color:rgba(255,255,255,.3)">camera feed</span>
+<sc-if value="{{isBarcodeMode}}" hint-placeholder-val="{{false}}">
+<div style="position:absolute;left:34px;right:34px;top:130px;height:80px;border:2px solid rgba(255,255,255,.75);border-radius:8px;display:flex;align-items:center;justify-content:center;gap:3px">
+<span style="display:block;width:3px;height:44px;background:rgba(255,255,255,.5)"></span><span style="display:block;width:2px;height:44px;background:rgba(255,255,255,.3)"></span><span style="display:block;width:5px;height:44px;background:rgba(255,255,255,.5)"></span><span style="display:block;width:2px;height:44px;background:rgba(255,255,255,.3)"></span><span style="display:block;width:3px;height:44px;background:rgba(255,255,255,.5)"></span><span style="display:block;width:6px;height:44px;background:rgba(255,255,255,.3)"></span><span style="display:block;width:2px;height:44px;background:rgba(255,255,255,.5)"></span>
+</div>
+</sc-if>
+<sc-if value="{{isOcrMode}}" hint-placeholder-val="{{true}}">
+<div style="position:absolute;left:24px;right:24px;top:80px;height:180px;border:2px solid rgba(255,255,255,.75);border-radius:10px"></div>
+</sc-if>
+<sc-if value="{{scanning}}" hint-placeholder-val="{{false}}">
+<div style="position:absolute;left:26px;right:26px;top:84px;height:3px;background: {{accent}};animation:mo-scan 1.1s ease-in-out infinite alternate"></div>
+</sc-if>
+<div style="position:absolute;left:0;right:0;bottom:16px;text-align:center;font:500 11px/1 'Noto Sans KR',sans-serif;color:rgba(255,255,255,.8);animation:mo-pulse 2s ease-in-out infinite">{{scanHint}}</div>
+</div>
+<div style="display:flex;align-items:center;justify-content:center;gap:26px;margin-top:28px">
+<div style="width:44px;height:44px;border-radius:11px;background:repeating-linear-gradient(135deg,#2A2F33 0 6px,#22272B 6px 12px)"></div>
+<div onClick="{{onShoot}}" style="width:72px;height:72px;border-radius:99px;border:4px solid rgba(255,255,255,.9);display:flex;align-items:center;justify-content:center;cursor:pointer"><span style="display:block;width:56px;height:56px;border-radius:99px;background:#fff"></span></div>
+<div style="width:44px;height:44px;border-radius:99px;border:1px solid rgba(255,255,255,.25);display:flex;align-items:center;justify-content:center;font:500 10px/1 'Noto Sans KR',sans-serif;color:rgba(255,255,255,.7)">앨범</div>
+</div>
+<p style="margin:22px 0 0;font:400 11px/1.7 'Noto Sans KR',sans-serif;color:rgba(255,255,255,.4);text-align:center;text-wrap:pretty">{{scanFooter}}</p>
+</div>
+</sc-if>
+
+<sc-if value="{{isScanResult}}" hint-placeholder-val="{{false}}">
+<div style="padding:20px 20px 130px">
+<div style="padding:14px 16px;border-radius:14px;background:#EDF1F6;margin-bottom:18px;display:flex;gap:10px;align-items:flex-start">
+<span style="display:block;width:9px;height:9px;border-radius:99px;background:#5B7391;margin-top:4px;flex:none"></span>
+<span style="font:400 12px/1.6 'Noto Sans KR',sans-serif;color:#3C4A5C">원재료 {{ocrTotal}}개를 읽었고 {{ocrMatched}}개가 성분 DB와 매칭됐어요. 매칭되지 않은 {{ocrUnmatched}}개는 “확인 필요”로 표시합니다.</span>
+</div>
+<p style="margin:0 0 10px;font:700 15px/1 'Noto Sans KR',sans-serif;letter-spacing:-.02em">인식된 원재료</p>
+<div style="background:#fff;border:1px solid rgba(22,24,26,.07);border-radius:18px;overflow:hidden;margin-bottom:20px">
+<sc-for list="{{ocrItems}}" as="o" hint-placeholder-count="5">
+<div style="padding:14px 16px;border-bottom:1px solid rgba(22,24,26,.05);display:flex;align-items:center;gap:12px">
+<span style="display:block;width:8px;height:8px;border-radius:99px;flex:none;background: {{o.color}}"></span>
+<span style="flex:1;font:500 13px/1.4 'Noto Sans KR',sans-serif">{{o.name}}</span>
+<span style="font:500 10.5px/1 'Noto Sans KR',sans-serif;padding:5px 8px;border-radius:6px;background: {{o.tint}};color: {{o.color}}">{{o.tag}}</span>
+</div>
+</sc-for>
+</div>
+<div style="border-radius:20px;padding:20px;background: {{ocrOverall.tint}};border:1px solid {{ocrOverall.border}};margin-bottom:16px">
+<div style="display:flex;align-items:center;gap:10px;margin-bottom:10px"><span style="display:block;width:13px;height:13px;border-radius:99px;background: {{ocrOverall.color}}"></span><span style="font:900 19px/1.2 'Noto Sans KR',sans-serif;letter-spacing:-.03em;color: {{ocrOverall.color}}">{{ocrOverall.label}}</span></div>
+<p style="margin:0;font:400 13px/1.75 'Noto Sans KR',sans-serif;color:rgba(22,24,26,.78);text-wrap:pretty">{{ocrOverall.summary}}</p>
+</div>
+<div style="display:flex;gap:8px">
+<span onClick="{{goScan}}" style="flex:1;text-align:center;padding:15px;border-radius:14px;border:1px solid rgba(22,24,26,.12);font:700 13px/1 'Noto Sans KR',sans-serif;color:rgba(22,24,26,.65);cursor:pointer">다시 촬영</span>
+<span onClick="{{goSearch}}" style="flex:1;text-align:center;padding:15px;border-radius:14px;background: {{accent}};color:#fff;font:700 13px/1 'Noto Sans KR',sans-serif;cursor:pointer">제품으로 검색</span>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{isMy}}" hint-placeholder-val="{{false}}">
+<div style="padding:58px 20px 112px">
+<p style="margin:0 0 18px;font:900 22px/1.3 'Noto Sans KR',sans-serif;letter-spacing:-.03em">마이</p>
+<div style="display:flex;align-items:center;gap:12px;padding:16px;background:#fff;border:1px solid rgba(22,24,26,.07);border-radius:18px;margin-bottom:20px">
+<div style="width:44px;height:44px;border-radius:99px;background:#EDEAE3;display:flex;align-items:center;justify-content:center;font:700 15px/1 'Noto Sans KR',sans-serif;color:rgba(22,24,26,.5)">유</div>
+<div style="flex:1;display:flex;flex-direction:column;gap:3px"><span style="font:700 14px/1 'Noto Sans KR',sans-serif">유진맘</span><span style="font:400 11px/1 ui-monospace,Menlo,monospace;color:rgba(22,24,26,.42)">yujin@mieum.on</span></div>
+<span style="font:500 11px/1 'Noto Sans KR',sans-serif;color:rgba(22,24,26,.45);cursor:pointer">수정 ›</span>
+</div>
+<p style="margin:0 0 10px;font:700 13px/1 'Noto Sans KR',sans-serif;color:rgba(22,24,26,.5)">아이</p>
+<div style="display:flex;flex-direction:column;gap:8px;margin-bottom:20px">
+<sc-for list="{{childRows}}" as="c" hint-placeholder-count="2">
+<div onClick="{{c.onOpen}}" style="display:flex;align-items:center;gap:12px;padding:15px 16px;background:#fff;border:1px solid rgba(22,24,26,.07);border-radius:16px;cursor:pointer" style-hover="border-color:rgba(31,122,94,.35)">
+<div style="width:36px;height:36px;border-radius:99px;background: {{c.avatarBg}};color: {{c.avatarFg}};display:flex;align-items:center;justify-content:center;font:700 13px/1 'Noto Sans KR',sans-serif">{{c.initial}}</div>
+<div style="flex:1;display:flex;flex-direction:column;gap:3px"><span style="font:700 13.5px/1 'Noto Sans KR',sans-serif">{{c.name}} · {{c.age}}</span><span style="font:400 11px/1 'Noto Sans KR',sans-serif;color:rgba(22,24,26,.45)">{{c.summary}}</span></div>
+<span style="font:400 16px/1 sans-serif;color:rgba(22,24,26,.25)">›</span>
+</div>
+</sc-for>
+</div>
+<div style="background:#fff;border:1px solid rgba(22,24,26,.07);border-radius:18px;overflow:hidden">
+<sc-for list="{{myMenu}}" as="m" hint-placeholder-count="5">
+<div onClick="{{m.onOpen}}" style="padding:15px 16px;border-bottom:1px solid rgba(22,24,26,.05);display:flex;align-items:center;gap:10px;cursor: {{m.cursor}}" style-hover="background:#FAF9F6">
+<span style="flex:1;font:500 13px/1 'Noto Sans KR',sans-serif;color: {{m.fg}}">{{m.label}}</span>
+<span style="font:500 9.5px/1 ui-monospace,Menlo,monospace;color:rgba(22,24,26,.35)">{{m.tag}}</span>
+<span style="font:400 15px/1 sans-serif;color:rgba(22,24,26,.22)">›</span>
+</div>
+</sc-for>
+</div>
+<p style="margin:18px 2px 0;font:400 10.5px/1.7 'Noto Sans KR',sans-serif;color:rgba(22,24,26,.36)">본 서비스의 분석 결과는 공개된 자료와 서비스 내부 기준에 따른 참고 정보이며, 의학적 진단·치료·처방을 대신하지 않습니다.</p>
+</div>
+</sc-if>
+
+<sc-if value="{{isAllergy}}" hint-placeholder-val="{{false}}">
+<div style="padding:20px 20px 130px">
+<p style="margin:0 0 6px;font:900 20px/1.35 'Noto Sans KR',sans-serif;letter-spacing:-.03em">{{childName}}의 알레르기</p>
+<p style="margin:0 0 18px;font:400 12px/1.7 'Noto Sans KR',sans-serif;color:rgba(22,24,26,.55);text-wrap:pretty">체크하지 않은 성분이 “없음”으로 오인되지 않도록, 있음 · 없음 · 알 수 없음 3단계로 관리해요. <b style="color:#5B7391">알 수 없음</b>인 성분이 제품에 있으면 “확인 필요”로 안내합니다.</p>
+<div style="display:flex;flex-direction:column;gap:10px">
+<sc-for list="{{allergyRows}}" as="a" hint-placeholder-count="6">
+<div style="padding:14px 16px;background:#fff;border:1px solid rgba(22,24,26,.07);border-radius:16px;display:flex;align-items:center;gap:12px">
+<span style="flex:1;font:700 13.5px/1 'Noto Sans KR',sans-serif">{{a.name}}</span>
+<div style="display:flex;gap:4px;padding:3px;background:#F2F0EB;border-radius:10px">
+<sc-for list="{{a.options}}" as="o" hint-placeholder-count="3">
+<span onClick="{{o.onPick}}" style="padding:8px 11px;border-radius:8px;font:700 11.5px/1 'Noto Sans KR',sans-serif;cursor:pointer;background: {{o.bg}};color: {{o.fg}};box-shadow: {{o.shadow}}">{{o.label}}</span>
+</sc-for>
+</div>
+</div>
+</sc-for>
+</div>
+<div style="margin-top:18px;padding:16px;border-radius:16px;background:#F2F0EB">
+<p style="margin:0;font:400 11.5px/1.7 'Noto Sans KR',sans-serif;color:rgba(22,24,26,.55)">지금 상태로 분석하면 방금 본 제품 등급이 <b style="color: {{previewColor}}">{{previewLabel}}</b>로 계산돼요. 바꾼 값은 제품 상세에 바로 반영됩니다.</p>
+</div>
+<div style="margin-top:14px;display:flex;gap:8px">
+<span onClick="{{goBack}}" style="flex:1;text-align:center;padding:15px;border-radius:14px;background: {{accent}};color:#fff;font:700 13px/1 'Noto Sans KR',sans-serif;cursor:pointer">저장하고 돌아가기</span>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{isChildren}}" hint-placeholder-val="{{false}}">
+<div style="padding:20px 20px 130px">
+<p style="margin:0 0 6px;font:900 20px/1.35 'Noto Sans KR',sans-serif;letter-spacing:-.03em">아이 등록</p>
+<p style="margin:0 0 20px;font:400 12px/1.7 'Noto Sans KR',sans-serif;color:rgba(22,24,26,.55)">월령은 직접 입력하지 않고 생년월일로 매번 자동 계산해요.</p>
+<div style="display:flex;flex-direction:column;gap:12px">
+<div style="display:flex;flex-direction:column;gap:7px"><span style="font:700 12px/1 'Noto Sans KR',sans-serif;color:rgba(22,24,26,.55)">이름</span><div style="padding:14px 16px;background:#fff;border:1px solid rgba(22,24,26,.1);border-radius:13px;font:500 14px/1 'Noto Sans KR',sans-serif;color:rgba(22,24,26,.3)">아이 이름</div></div>
+<div style="display:flex;flex-direction:column;gap:7px"><span style="font:700 12px/1 'Noto Sans KR',sans-serif;color:rgba(22,24,26,.55)">생년월일</span><div style="padding:14px 16px;background:#fff;border:1px solid rgba(22,24,26,.1);border-radius:13px;display:flex;justify-content:space-between"><span style="font:500 14px/1 'Noto Sans KR',sans-serif;color:rgba(22,24,26,.3)">YYYY.MM.DD</span><span style="font:400 11px/1.2 'Noto Sans KR',sans-serif;color:#1F7A5E">월령 자동 계산</span></div></div>
+<div style="display:flex;flex-direction:column;gap:7px"><span style="font:700 12px/1 'Noto Sans KR',sans-serif;color:rgba(22,24,26,.55)">성별 <span style="font-weight:400;color:rgba(22,24,26,.38)">선택</span></span><div style="display:flex;gap:8px"><span style="flex:1;text-align:center;padding:14px;background:#fff;border:1px solid rgba(22,24,26,.1);border-radius:13px;font:500 13px/1 'Noto Sans KR',sans-serif;color:rgba(22,24,26,.55)">여아</span><span style="flex:1;text-align:center;padding:14px;background:#fff;border:1px solid rgba(22,24,26,.1);border-radius:13px;font:500 13px/1 'Noto Sans KR',sans-serif;color:rgba(22,24,26,.55)">남아</span><span style="flex:1;text-align:center;padding:14px;background:#fff;border:1px solid rgba(22,24,26,.1);border-radius:13px;font:500 13px/1 'Noto Sans KR',sans-serif;color:rgba(22,24,26,.35)">미입력</span></div></div>
+</div>
+<p style="margin:16px 0 0;font:400 11px/1.7 'Noto Sans KR',sans-serif;color:rgba(22,24,26,.4)">성별은 분석 로직에 사용하지 않고 데이터로만 수집합니다. (기획서 v1 §11.1 이슈#8)</p>
+<div style="margin-top:16px"><span onClick="{{goBack}}" style="display:block;text-align:center;padding:16px;border-radius:14px;background: {{accent}};color:#fff;font:700 13.5px/1 'Noto Sans KR',sans-serif;cursor:pointer">다음 — 알레르기 등록</span></div>
+</div>
+</sc-if>
+
+</div>
+
+<sc-if value="{{isOnboarding}}" hint-placeholder-val="{{false}}">
+<div style="min-height:100%;padding:64px 26px 40px;display:flex;flex-direction:column">
+<span style="font:900 24px/1 'Noto Sans KR',sans-serif;letter-spacing:-.04em;color:#1F7A5E">ㅁ:ON</span>
+<p style="margin:28px 0 12px;font:900 26px/1.4 'Noto Sans KR',sans-serif;letter-spacing:-.03em;text-wrap:pretty">우리 아이가 먹는 것을,<br>먹기 전에 살펴봅니다.</p>
+<p style="margin:0 0 30px;font:400 13px/1.8 'Noto Sans KR',sans-serif;color:rgba(22,24,26,.6);text-wrap:pretty">아이의 월령과 알레르기를 기준으로 제품의 원재료·영양을 대신 살펴봐요. 시작하기 전에 두 가지만 알려드릴게요.</p>
+<div style="display:flex;flex-direction:column;gap:12px;margin-bottom:auto">
+<div style="padding:18px;border-radius:16px;background:#fff;border:1px solid rgba(22,24,26,.08);display:flex;gap:13px">
+<span style="flex:none;width:22px;height:22px;margin-top:1px;background:#5B7391;-webkit-mask:url(https://cdn.jsdelivr.net/npm/lucide-static@0.544.0/icons/stethoscope.svg) center/contain no-repeat;mask:url(https://cdn.jsdelivr.net/npm/lucide-static@0.544.0/icons/stethoscope.svg) center/contain no-repeat"></span>
+<div style="flex:1"><div style="font:700 13.5px/1.4 'Noto Sans KR',sans-serif;margin-bottom:5px">의료 진단이 아니에요</div><div style="font:400 12px/1.7 'Noto Sans KR',sans-serif;color:rgba(22,24,26,.6);text-wrap:pretty">공개된 기준과 서비스 내부 규칙에 따른 참고 정보입니다. 알레르기가 의심되면 의료 전문가와 상담해 주세요.</div></div>
+</div>
+<div style="padding:18px;border-radius:16px;background:#fff;border:1px solid rgba(22,24,26,.08);display:flex;gap:13px">
+<span style="flex:none;width:22px;height:22px;margin-top:1px;background:#C98A16;-webkit-mask:url(https://cdn.jsdelivr.net/npm/lucide-static@0.544.0/icons/package-search.svg) center/contain no-repeat;mask:url(https://cdn.jsdelivr.net/npm/lucide-static@0.544.0/icons/package-search.svg) center/contain no-repeat"></span>
+<div style="flex:1"><div style="font:700 13.5px/1.4 'Noto Sans KR',sans-serif;margin-bottom:5px">포장지 표시사항을 함께 확인해 주세요</div><div style="font:400 12px/1.7 'Noto Sans KR',sans-serif;color:rgba(22,24,26,.6);text-wrap:pretty">제품이 리뉴얼되면 원재료가 달라질 수 있어요. 구매·섭취 전 실제 포장지를 꼭 확인해 주세요.</div></div>
+</div>
+</div>
+<span onClick="{{finishOnboarding}}" style="display:block;text-align:center;margin-top:26px;padding:17px;border-radius:15px;background: {{accent}};color:#fff;font:700 14px/1 'Noto Sans KR',sans-serif;cursor:pointer">확인했어요, 시작하기</span>
+<p style="margin:12px 0 0;text-align:center;font:400 10.5px/1 'Noto Sans KR',sans-serif;color:rgba(22,24,26,.38)">이 안내는 처음 한 번만 보여드려요</p>
+</div>
+</sc-if>
+
+<sc-if value="{{isRecent}}" hint-placeholder-val="{{false}}">
+<div style="padding:20px 20px 130px">
+<p style="margin:0 0 14px;font:400 12px/1.6 'Noto Sans KR',sans-serif;color:rgba(22,24,26,.5)">{{childName}} · {{childAge}} 기준으로 다시 계산해 보여줍니다. 아이를 바꾸면 등급도 달라져요.</p>
+<div style="display:flex;flex-direction:column;gap:8px">
+<sc-for list="{{recentList}}" as="p" hint-placeholder-count="3">
+<div onClick="{{p.onOpen}}" style="display:flex;gap:12px;align-items:center;padding:12px;background:#fff;border:1px solid rgba(22,24,26,.07);border-radius:16px;cursor:pointer" style-hover="border-color:rgba(31,122,94,.35)">
+<div style="width:52px;height:52px;border-radius:12px;flex:none;background:repeating-linear-gradient(135deg,#EDEAE3 0 6px,#F6F4EF 6px 12px)"></div>
+<div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:3px">
+<span style="font:400 11px/1 'Noto Sans KR',sans-serif;color:rgba(22,24,26,.45)">{{p.brand}}</span>
+<span style="font:700 13.5px/1.35 'Noto Sans KR',sans-serif">{{p.name}}</span>
+<span style="font:400 11px/1.3 'Noto Sans KR',sans-serif;color:rgba(22,24,26,.5)">{{p.reason}}</span>
+</div>
+<div style="flex:none;display:flex;flex-direction:column;align-items:flex-end;gap:8px">
+<span style="padding:6px 10px;border-radius:8px;font:700 11px/1 'Noto Sans KR',sans-serif;background: {{p.tint}};color: {{p.color}}">{{p.gradeShort}}</span>
+<span onClick="{{p.onFav}}" style="font:400 15px/1 sans-serif;cursor:pointer;color: {{p.favColor}}">{{p.fav}}</span>
+</div>
+</div>
+</sc-for>
+</div>
+<sc-if value="{{recentEmpty}}" hint-placeholder-val="{{false}}">
+<p style="margin:40px 0;text-align:center;font:400 12.5px/1.7 'Noto Sans KR',sans-serif;color:rgba(22,24,26,.4)">아직 본 제품이 없어요.<br>검색이나 촬영으로 시작해 보세요.</p>
+</sc-if>
+</div>
+</sc-if>
+
+<sc-if value="{{isFavorites}}" hint-placeholder-val="{{false}}">
+<div style="padding:20px 20px 130px">
+<p style="margin:0 0 14px;font:400 12px/1.6 'Noto Sans KR',sans-serif;color:rgba(22,24,26,.5)">자주 확인하는 제품이에요. 성분·기준 DB가 갱신되면 등급이 바뀔 수 있어 다시 계산해서 보여줍니다.</p>
+<div style="display:flex;flex-direction:column;gap:8px">
+<sc-for list="{{favoriteList}}" as="p" hint-placeholder-count="1">
+<div onClick="{{p.onOpen}}" style="display:flex;gap:12px;align-items:center;padding:12px;background:#fff;border:1px solid rgba(22,24,26,.07);border-radius:16px;cursor:pointer" style-hover="border-color:rgba(31,122,94,.35)">
+<div style="width:52px;height:52px;border-radius:12px;flex:none;background:repeating-linear-gradient(135deg,#EDEAE3 0 6px,#F6F4EF 6px 12px)"></div>
+<div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:3px">
+<span style="font:400 11px/1 'Noto Sans KR',sans-serif;color:rgba(22,24,26,.45)">{{p.brand}}</span>
+<span style="font:700 13.5px/1.35 'Noto Sans KR',sans-serif">{{p.name}}</span>
+<span style="font:400 11px/1.3 'Noto Sans KR',sans-serif;color:rgba(22,24,26,.5)">{{p.reason}}</span>
+</div>
+<div style="flex:none;display:flex;flex-direction:column;align-items:flex-end;gap:8px">
+<span style="padding:6px 10px;border-radius:8px;font:700 11px/1 'Noto Sans KR',sans-serif;background: {{p.tint}};color: {{p.color}}">{{p.gradeShort}}</span>
+<span onClick="{{p.onFav}}" style="font:400 15px/1 sans-serif;cursor:pointer;color: {{p.favColor}}">{{p.fav}}</span>
+</div>
+</div>
+</sc-for>
+</div>
+<sc-if value="{{favoriteEmpty}}" hint-placeholder-val="{{false}}">
+<p style="margin:40px 0;text-align:center;font:400 12.5px/1.7 'Noto Sans KR',sans-serif;color:rgba(22,24,26,.4)">즐겨찾기한 제품이 없어요.<br>제품 상세에서 ★를 눌러 저장할 수 있어요.</p>
+</sc-if>
+</div>
+</sc-if>
+
+<sc-if value="{{isCompare}}" hint-placeholder-val="{{false}}">
+<div style="padding:20px 20px 130px">
+<sc-if value="{{compareReady}}" hint-placeholder-val="{{true}}">
+<div style="display:flex;gap:8px;margin-bottom:14px">
+<sc-for list="{{compareCols}}" as="c" hint-placeholder-count="2">
+<div style="flex:1;padding:14px;border-radius:16px;background:#fff;border:1px solid rgba(22,24,26,.07);display:flex;flex-direction:column;gap:8px">
+<div style="height:52px;border-radius:11px;background:repeating-linear-gradient(135deg,#EDEAE3 0 6px,#F6F4EF 6px 12px)"></div>
+<span style="font:400 10.5px/1 'Noto Sans KR',sans-serif;color:rgba(22,24,26,.45)">{{c.brand}}</span>
+<span style="font:700 12.5px/1.4 'Noto Sans KR',sans-serif">{{c.name}}</span>
+<span style="align-self:flex-start;padding:5px 9px;border-radius:7px;font:700 10.5px/1 'Noto Sans KR',sans-serif;background: {{c.tint}};color: {{c.color}}">{{c.gradeShort}}</span>
+<span onClick="{{c.onRemove}}" style="font:500 10.5px/1 'Noto Sans KR',sans-serif;color:rgba(22,24,26,.35);cursor:pointer">비교함에서 제거</span>
+</div>
+</sc-for>
+</div>
+<div style="background:#fff;border:1px solid rgba(22,24,26,.07);border-radius:18px;padding:14px 14px 16px;margin-bottom:10px">
+<svg viewBox="0 0 200 184" style="width:100%;display:block">
+<polygon points="{{radar.grid.0}}" fill="none" stroke="rgba(22,24,26,.13)" stroke-width="1"></polygon>
+<polygon points="{{radar.grid.1}}" fill="none" stroke="rgba(22,24,26,.09)" stroke-width="1"></polygon>
+<polygon points="{{radar.grid.2}}" fill="none" stroke="rgba(22,24,26,.09)" stroke-width="1"></polygon>
+<line x1="100" y1="92" x2="100" y2="30" stroke="rgba(22,24,26,.09)"></line>
+<line x1="100" y1="92" x2="162" y2="92" stroke="rgba(22,24,26,.09)"></line>
+<line x1="100" y1="92" x2="100" y2="154" stroke="rgba(22,24,26,.09)"></line>
+<line x1="100" y1="92" x2="38" y2="92" stroke="rgba(22,24,26,.09)"></line>
+<polygon points="{{radar.series.0.points}}" fill="{{radar.series.0.fill}}" stroke="{{radar.series.0.color}}" stroke-width="2"></polygon>
+<polygon points="{{radar.series.1.points}}" fill="{{radar.series.1.fill}}" stroke="{{radar.series.1.color}}" stroke-width="2"></polygon>
+<text x="100" y="20" text-anchor="middle" style="font:700 9px 'Noto Sans KR',sans-serif;fill:rgba(22,24,26,.55)">알레르기</text>
+<text x="172" y="95" text-anchor="middle" style="font:700 9px 'Noto Sans KR',sans-serif;fill:rgba(22,24,26,.55)">연령</text>
+<text x="100" y="170" text-anchor="middle" style="font:700 9px 'Noto Sans KR',sans-serif;fill:rgba(22,24,26,.55)">영양</text>
+<text x="26" y="95" text-anchor="middle" style="font:700 9px 'Noto Sans KR',sans-serif;fill:rgba(22,24,26,.55)">주의 성분</text>
+</svg>
+<div style="display:flex;justify-content:center;gap:16px;margin-top:4px">
+<sc-for list="{{radar.series}}" as="s" hint-placeholder-count="2">
+<div style="display:flex;align-items:center;gap:6px"><span style="display:block;width:9px;height:9px;border-radius:2px;background: {{s.color}}"></span><span style="font:500 10.5px/1.3 'Noto Sans KR',sans-serif;color:rgba(22,24,26,.6)">{{s.name}}</span></div>
+</sc-for>
+</div>
+<p style="margin:10px 0 0;font:400 10px/1.5 'Noto Sans KR',sans-serif;color:rgba(22,24,26,.38);text-align:center">바깥쪽일수록 안전한 항목이에요. 등급이 같아도 어떤 항목에서 걸리는지는 다를 수 있어요.</p>
+</div>
+<div style="background:#fff;border:1px solid rgba(22,24,26,.07);border-radius:18px;overflow:hidden">
+<sc-for list="{{compareRows}}" as="r" hint-placeholder-count="8">
+<div style="display:flex;align-items:center;padding:13px 14px;border-bottom:1px solid rgba(22,24,26,.05);gap:8px">
+<span style="width:78px;flex:none;font:500 11.5px/1.3 'Noto Sans KR',sans-serif;color:rgba(22,24,26,.5)">{{r.label}}</span>
+<sc-for list="{{r.cells}}" as="c" hint-placeholder-count="2">
+<span style="flex:1;text-align:center;padding:7px 4px;border-radius:8px;font:700 11.5px/1 'Noto Sans KR',sans-serif;background: {{c.tint}};color: {{c.color}}">{{c.text}}</span>
+</sc-for>
+</div>
+</sc-for>
+</div>
+<p style="margin:14px 2px 0;font:400 10.5px/1.6 'Noto Sans KR',sans-serif;color:rgba(22,24,26,.38)">비교 결과도 {{childName}} · {{childAge}} 기준입니다. 등급이 같아도 근거 항목은 다를 수 있어요.</p>
+</sc-if>
+<sc-if value="{{compareEmpty}}" hint-placeholder-val="{{false}}">
+<p style="margin:40px 0 16px;text-align:center;font:400 12.5px/1.7 'Noto Sans KR',sans-serif;color:rgba(22,24,26,.45)">비교하려면 제품 2개가 필요해요.<br>지금 {{compareCount}}개 담겨 있어요.</p>
+<span onClick="{{goSearch}}" style="display:block;text-align:center;padding:15px;border-radius:14px;background: {{accent}};color:#fff;font:700 13px/1 'Noto Sans KR',sans-serif;cursor:pointer">제품 찾아보기</span>
+</sc-if>
+</div>
+</sc-if>
+
+<sc-if value="{{isCaution}}" hint-placeholder-val="{{false}}">
+<div style="padding:20px 20px 130px">
+<p style="margin:0 0 18px;font:400 12px/1.7 'Noto Sans KR',sans-serif;color:rgba(22,24,26,.55);text-wrap:pretty">부모가 직접 주의 대상을 정합니다. 켜 두면 해당 성분이 들어간 제품의 “주의 성분” 항목에 반영되고, 끄면 분석에서 빠져요. 알레르기 판정에는 영향을 주지 않습니다.</p>
+<div style="display:flex;flex-direction:column;gap:10px">
+<sc-for list="{{cautionRows}}" as="c" hint-placeholder-count="4">
+<div style="display:flex;align-items:center;gap:12px;padding:15px 16px;background:#fff;border:1px solid rgba(22,24,26,.07);border-radius:16px">
+<div style="flex:1;display:flex;flex-direction:column;gap:4px"><span style="font:700 13.5px/1 'Noto Sans KR',sans-serif">{{c.name}}</span><span style="font:400 11px/1.4 'Noto Sans KR',sans-serif;color:rgba(22,24,26,.45)">{{c.desc}}</span></div>
+<div onClick="{{c.onToggle}}" style="flex:none;width:44px;height:26px;border-radius:99px;cursor:pointer;position:relative;background: {{c.knobBg}}">
+<span style="position:absolute;top:2px;left: {{c.knobX}};width:22px;height:22px;border-radius:99px;background:#fff;box-shadow:0 1px 3px rgba(22,24,26,.25);transition:left .16s ease"></span>
+</div>
+</div>
+</sc-for>
+</div>
+<div style="margin-top:18px;padding:16px;border-radius:16px;background:#F2F0EB"><p style="margin:0;font:400 11.5px/1.7 'Noto Sans KR',sans-serif;color:rgba(22,24,26,.55)">주의 성분은 “나쁜 성분”이 아니라 아이 기준으로 한 번 더 보는 항목이에요. 각 성분의 근거는 제품 상세 &gt; 주의 성분 &gt; 근거에서 볼 수 있어요.</p></div>
+</div>
+</sc-if>
+
+<sc-if value="{{tabsVisible}}" hint-placeholder-val="{{true}}">
+<div style="flex:none;padding:8px 10px 26px;background:rgba(250,249,246,.92);backdrop-filter:blur(14px);border-top:1px solid rgba(22,24,26,.07);display:flex">
+<sc-for list="{{tabs}}" as="t" hint-placeholder-count="4">
+<div onClick="{{t.onPick}}" style="flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;cursor:pointer;padding:4px 0">
+<span style="display:block;width:22px;height:22px;background: {{t.color}};-webkit-mask: {{t.mask}};mask: {{t.mask}}"></span>
+<span style="font:700 10px/1 'Noto Sans KR',sans-serif;color: {{t.color}}">{{t.label}}</span>
+</div>
+</sc-for>
+</div>
+</sc-if>
+
+<sc-if value="{{evidence}}" hint-placeholder-val="{{false}}">
+<div onClick="{{closeEvidence}}" style="position:absolute;inset:0;z-index:80;background:rgba(20,23,26,.42);display:flex;align-items:flex-end">
+<div style="width:100%;background:#FAF9F6;border-radius:24px 24px 0 0;padding:10px 22px 42px">
+<div style="width:38px;height:4px;border-radius:99px;background:rgba(22,24,26,.18);margin:0 auto 18px"></div>
+<span style="display:inline-block;padding:5px 9px;border-radius:6px;font:700 10px/1 'Noto Sans KR',sans-serif;background: {{evidence.tint}};color: {{evidence.color}}">{{evidence.gradeShort}}</span>
+<p style="margin:12px 0 6px;font:900 18px/1.4 'Noto Sans KR',sans-serif;letter-spacing:-.03em">{{evidence.title}}</p>
+<p style="margin:0 0 18px;font:400 12.5px/1.75 'Noto Sans KR',sans-serif;color:rgba(22,24,26,.65);text-wrap:pretty">{{evidence.desc}}</p>
+<div style="background:#fff;border:1px solid rgba(22,24,26,.07);border-radius:16px;padding:4px 16px;margin-bottom:12px">
+<div style="display:flex;justify-content:space-between;padding:12px 0;border-bottom:1px solid rgba(22,24,26,.05)"><span style="font:500 12px/1 'Noto Sans KR',sans-serif;color:rgba(22,24,26,.5)">기준명</span><span style="font:700 12px/1 'Noto Sans KR',sans-serif;text-align:right">{{evidence.criteria}}</span></div>
+<div style="display:flex;justify-content:space-between;padding:12px 0"><span style="font:500 12px/1 'Noto Sans KR',sans-serif;color:rgba(22,24,26,.5)">원문</span><span style="font:400 11px/1 ui-monospace,Menlo,monospace;color:#1F7A5E">{{evidence.url}}</span></div>
+</div>
+<sc-if value="{{hasSources}}" hint-placeholder-val="{{true}}">
+<p style="margin:0 0 8px;font:700 12px/1 'Noto Sans KR',sans-serif;color:rgba(22,24,26,.5)">참고한 기준</p>
+<div style="display:flex;flex-direction:column;gap:7px;margin-bottom:12px">
+<sc-for list="{{evidenceSources}}" as="s" hint-placeholder-count="2">
+<div style="padding:12px 14px;background:#fff;border:1px solid rgba(22,24,26,.07);border-radius:13px;display:flex;flex-direction:column;gap:5px">
+<div style="display:flex;align-items:center;gap:7px"><span style="font:700 12px/1 'Noto Sans KR',sans-serif">{{s.org}}</span><span style="padding:4px 7px;border-radius:5px;font:700 9.5px/1 'Noto Sans KR',sans-serif;background: {{s.badgeBg}};color: {{s.badgeColor}}">{{s.badge}}</span></div>
+<span style="font:400 11.5px/1.5 'Noto Sans KR',sans-serif;color:rgba(22,24,26,.6)">{{s.value}}</span>
+<span style="font:400 10px/1 ui-monospace,Menlo,monospace;color:rgba(22,24,26,.35)">{{s.date}}</span>
+</div>
+</sc-for>
+</div>
+<p style="margin:0 0 16px;font:400 10.5px/1.6 'Noto Sans KR',sans-serif;color:rgba(22,24,26,.42);text-wrap:pretty">기준이 서로 다를 때는 더 보수적인 쪽으로 판정하고, 두 기준을 모두 보여드려요. 포장지 표기와 앱 결과가 다를 수 있는 이유입니다.</p>
+</sc-if>
+<span onClick="{{closeEvidence}}" style="display:block;text-align:center;padding:16px;border-radius:14px;background:#16181A;color:#fff;font:700 13.5px/1 'Noto Sans KR',sans-serif;cursor:pointer">닫기</span>
+</div>
+</div>
+</sc-if>
+
+</div>
+</x-import>
+<p style="margin:0;max-width:760px;text-align:center;font:400 12px/1.8 'Noto Sans KR',sans-serif;color:rgba(22,24,26,.45);text-wrap:pretty">다음 단계 후보 — 바코드 스캔(P1) 화면, 제품 비교 테이블(P1), 최근 본 제품·즐겨찾기 목록, 온보딩 1회 면책 안내, 검색 결과 필터(월령·알레르기 제외).</p>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;$preview&quot;:{&quot;width&quot;:&quot;1080&quot;,&quot;height&quot;:&quot;1120&quot;},&quot;accent&quot;:{&quot;editor&quot;:&quot;color&quot;,&quot;default&quot;:&quot;#1F7A5E&quot;,&quot;tsType&quot;:&quot;string&quot;,&quot;options&quot;:[&quot;#1F7A5E&quot;,&quot;#2F6BD8&quot;,&quot;#C2543B&quot;,&quot;#6B4E9E&quot;],&quot;section&quot;:&quot;브랜드&quot;},&quot;showPhaseTags&quot;:{&quot;editor&quot;:&quot;boolean&quot;,&quot;default&quot;:true,&quot;tsType&quot;:&quot;boolean&quot;,&quot;section&quot;:&quot;표시 옵션&quot;},&quot;showDisclaimer&quot;:{&quot;editor&quot;:&quot;boolean&quot;,&quot;default&quot;:true,&quot;tsType&quot;:&quot;boolean&quot;,&quot;section&quot;:&quot;표시 옵션&quot;}}">
+const G = {
+  G: { label: '괜찮아요', short: '괜찮아요', color: '#1F9C6B', tint: '#E9F5EF', border: 'rgba(31,156,107,.22)' },
+  Y: { label: '주의가 필요해요', short: '주의', color: '#C98A16', tint: '#FBF2E1', border: 'rgba(201,138,22,.22)' },
+  R: { label: '피하는 것이 좋아요', short: '피하기', color: '#D64A3F', tint: '#FCECEA', border: 'rgba(214,74,63,.22)' },
+  C: { label: '확인이 필요해요', short: '확인 필요', color: '#5B7391', tint: '#EDF1F6', border: 'rgba(91,115,145,.22)' }
+};
+const RANK = { G: 0, C: 1, Y: 2, R: 3 };
+// Lucide (ISC 라이선스, 무료·상용 가능) — CSS mask로 색만 바꿔 쓰는 방식
+const ICON_BASE = 'https://cdn.jsdelivr.net/npm/lucide-static@0.544.0/icons/';
+const ICON = n => 'url(' + ICON_BASE + n + '.svg) center/contain no-repeat';
+const ALLERGEN_HITS = {
+  '우유': ['전지분유', '탈지분유', '우유', '유크림', '버터'],
+  '계란': ['계란', '난백', '전란액'],
+  '밀': ['소맥분', '밀', '밀전분'],
+  '땅콩': ['땅콩'],
+  '대두': ['대두', '분리대두단백'],
+  '새우': ['새우']
+};
+const CAUTION = { '설탕': '당류', '합성향료': '식품첨가물', '정제소금': '나트륨', '구연산': '식품첨가물', '카라기난': '식품첨가물' };
+
+const PRODUCTS = [
+  { id: 'p1', name: '초코 웨이퍼 스틱', brand: '리틀스푼', maker: '(주)리틀스푼푸드', category: '과자 · 웨이퍼', age: 36, barcode: '8801234500123', reportNo: '20250312050138',
+    ing: ['소맥분', '설탕', '전지분유', '코코아매스', '식물성유지', '정제소금', '합성향료'],
+    nut: { kcal: 452, carb: 62, sugar: 28, protein: 6.1, fat: 20.4, sodium: 210 } },
+  { id: 'p2', name: '유기농 쌀과자 (백미)', brand: '베이비랑', maker: '베이비랑영농조합', category: '간식 · 쌀과자', age: 6, barcode: '8809876500456', reportNo: '20240905011277',
+    ing: ['유기농 쌀가루', '유기농 현미가루', '정제수'],
+    nut: { kcal: 389, carb: 86, sugar: 0.2, protein: 6.4, fat: 1.2, sodium: 15 } },
+  { id: 'p3', name: '소고기 애호박 진밥', brand: '맘스키친', maker: '맘스키친 이유식', category: '이유식 · 진밥', age: 9, barcode: null,
+    ing: ['정제수', '쌀', '소고기', '애호박', '당근', '계란', '정제소금'],
+    nut: { kcal: 78, carb: 13.2, sugar: 0.5, protein: 3.1, fat: 1.1, sodium: 95 } },
+  { id: 'p4', name: '사과망고 과채주스', brand: '하루한컵', maker: '하루한컵(주)', category: '음료 · 과채주스', age: 12, barcode: '8802223300789', reportNo: '20251120039841',
+    ing: ['사과농축액', '망고퓨레', '정제수', '구연산', '비타민C'],
+    nut: { kcal: 48, carb: 11.4, sugar: 10.8, protein: 0.2, fat: 0, sodium: 5 } },
+  { id: 'p5', name: '치즈볼 스낵', brand: '베이비랑', maker: '베이비랑영농조합', category: '간식 · 스낵', age: 12, barcode: '8809876500912',
+    ing: ['옥수수전분', '체다치즈분말', '전지분유', '정제소금'],
+    nut: { kcal: 421, carb: 68, sugar: 3.1, protein: 8.2, fat: 12.4, sodium: 320 } }
+];
+
+const SOURCES = {
+  age: [{ org: '제조사 표기', v: '권장 36개월 이상', d: '2026.03 표기' }, { org: '식품의약품안전처', v: '영유아 간식 24개월 이상 권장', d: '2025.11 개정' }],
+  nutrition: [{ org: '식품의약품안전처', v: '나트륨 200mg / 당류 10g (100g)', d: '2025.11 개정' }, { org: '한국영양학회', v: '당류 총열량의 10% 이내', d: '2024.06' }]
+};
+
+const EVIDENCE = {
+  allergy: { title: '아이에게 등록된 알레르기 성분', org: '미음:ON 성분 DB', criteria: 'CHILD_ALLERGIES · INGREDIENT_RULES(ALLERGY)', url: 'mieum.on/rules/allergy', desc: '아이 프로필에 등록된 알레르기 상태(있음/없음/알 수 없음)와 제품 원재료를 성분 alias까지 대조해 판정합니다. 예: 전지분유 · 탈지분유 · 유크림은 모두 우유 성분으로 매칭됩니다.' },
+  age: { title: '권장 섭취 연령 기준', org: '제조사 표기 + 식품의약품안전처', criteria: '영유아 대상 식품 권장 연령 표시', url: 'foodsafetykorea.go.kr', desc: '제조사가 표기한 권장 연령과 공공기관 기준을 구분해 표시합니다. 아이 월령이 권장 연령보다 낮으면 차이 개월 수에 따라 주의/피하기로 판정합니다.' },
+  nutrition: { title: '나트륨 · 당류 섭취 기준', org: '식품의약품안전처', criteria: '한국인 영양소 섭취기준(영아·유아)', url: 'mfds.go.kr/nutrient-standard', desc: '100g 기준 나트륨 200mg 이상, 당류 10g 이상일 때 영유아 기준으로 주의를 표시합니다. 임계치는 운영 DB(INGREDIENT_RULES)에서 관리하며 근거와 함께 갱신됩니다.' },
+  caution: { title: '주의 성분 판정 기준', org: '미음:ON 성분 DB', criteria: 'INGREDIENT_RULES(ADDITIVE/SUGAR/CAFFEINE)', url: 'mieum.on/rules/caution', desc: '“나쁜 성분”으로 단정하지 않고, 왜 주의 대상인지와 기준을 함께 제공합니다. 부모가 직접 지정하는 주의 성분 관리는 P1 범위입니다.' }
+};
+
+class Component extends DCLogic {
+  state = {
+    tab: 'home', stack: null, pid: 'p1', evidence: null, query: '', scanStep: 0, ci: 0, onboarded: false,
+    favorites: ['p2'], recent: ['p1', 'p3', 'p2'], compare: ['p1', 'p5'], scanMode: 'ocr',
+    caution: { '당류': true, '식품첨가물': true, '나트륨': true, '카페인': true },
+    children: [
+      { name: '하윤', birth: '2025.09.02', months: 11, gender: '여아',
+        allergies: [{ name: '우유', status: 'HAS' }, { name: '계란', status: 'UNKNOWN' }, { name: '밀', status: 'NONE' }, { name: '땅콩', status: 'UNKNOWN' }, { name: '대두', status: 'NONE' }, { name: '새우', status: 'UNKNOWN' }] },
+      { name: '서준', birth: '2023.04.18', months: 40, gender: '남아',
+        allergies: [{ name: '우유', status: 'NONE' }, { name: '계란', status: 'NONE' }, { name: '밀', status: 'NONE' }, { name: '땅콩', status: 'HAS' }, { name: '대두', status: 'UNKNOWN' }, { name: '새우', status: 'UNKNOWN' }] }
+    ]
+  };
+
+  child() { return this.state.children[this.state.ci]; }
+  accent() { return this.props.accent || '#1F7A5E'; }
+
+  go(stack) { this.setState({ stack: stack }); }
+  openProduct(id) {
+    this.setState(s => ({ pid: id, stack: 'detail', evidence: null,
+      recent: [id].concat(s.recent.filter(r => r !== id)).slice(0, 8) }));
+  }
+  toggleFav(id) {
+    this.setState(s => ({ favorites: s.favorites.indexOf(id) !== -1 ? s.favorites.filter(f => f !== id) : s.favorites.concat([id]) }));
+  }
+  toggleCompare(id) {
+    this.setState(s => {
+      if (s.compare.indexOf(id) !== -1) return { compare: s.compare.filter(c => c !== id) };
+      return { compare: s.compare.concat([id]).slice(-2) };
+    });
+  }
+  toggleCaution(key) {
+    this.setState(s => {
+      const next = Object.assign({}, s.caution);
+      next[key] = !next[key];
+      return { caution: next };
+    });
+  }
+
+  ingStatus(name, child) {
+    for (let i = 0; i < child.allergies.length; i++) {
+      const a = child.allergies[i];
+      const hits = ALLERGEN_HITS[a.name] || [];
+      for (let j = 0; j < hits.length; j++) {
+        if (name.indexOf(hits[j]) !== -1) {
+          if (a.status === 'HAS') return { grade: 'R', note: a.name + ' 알레르기' };
+          if (a.status === 'UNKNOWN') return { grade: 'C', note: a.name + ' 알 수 없음' };
+        }
+      }
+    }
+    for (const key in CAUTION) {
+      if (name.indexOf(key) !== -1 && this.state.caution[CAUTION[key]] !== false) return { grade: 'Y', note: CAUTION[key] };
+    }
+    return { grade: null, note: '' };
+  }
+
+  analyze(p, child) {
+    const ings = p.ing.map(n => {
+      const s = this.ingStatus(n, child);
+      return { name: n, grade: s.grade, note: s.note };
+    });
+    const worstOf = list => list.reduce((acc, g) => (RANK[g] > RANK[acc] ? g : acc), 'G');
+
+    const allergyHits = ings.filter(i => i.grade === 'R' || i.grade === 'C');
+    const allergyGrade = allergyHits.length ? worstOf(allergyHits.map(i => i.grade)) : 'G';
+    const allergyText = allergyHits.length
+      ? allergyHits.map(i => i.name + '(' + i.note + ')').join(', ') + ' 성분이 들어 있어요.'
+      : '등록된 알레르기 성분은 확인되지 않았어요.';
+
+    const gap = p.age - child.months;
+    const ageGrade = gap >= 6 ? 'R' : gap > 0 ? 'Y' : 'G';
+    const ageText = gap > 0
+      ? '제조사 권장 ' + p.age + '개월 이상 제품이에요. ' + child.name + '이는 ' + child.months + '개월로 ' + gap + '개월 빨라요.'
+      : '권장 ' + p.age + '개월 이상 — ' + child.months + '개월인 ' + child.name + '이에게 연령 기준은 맞아요.';
+
+    const nutFlags = [];
+    if (p.nut.sodium >= 200) nutFlags.push('나트륨 ' + p.nut.sodium + 'mg');
+    if (p.nut.sugar >= 10) nutFlags.push('당류 ' + p.nut.sugar + 'g');
+    const nutGrade = nutFlags.length ? 'Y' : 'G';
+    const nutText = nutFlags.length
+      ? '100g 기준 ' + nutFlags.join(' · ') + '으로 영유아 기준보다 높아요.'
+      : '나트륨 ' + p.nut.sodium + 'mg · 당류 ' + p.nut.sugar + 'g으로 영유아 기준 안에 있어요.';
+
+    const cautions = ings.filter(i => i.grade === 'Y');
+    const cautionGrade = cautions.length ? 'Y' : 'G';
+    const cautionText = cautions.length
+      ? cautions.map(i => i.name).join(', ') + ' — ' + cautions.map(i => i.note).join('/') + ' 관련 주의 성분이에요.'
+      : '미음:ON이 관리하는 주의 성분은 없었어요.';
+
+    const rows = [
+      { key: 'allergy', label: '알레르기', grade: allergyGrade, text: allergyText },
+      { key: 'age', label: '연령', grade: ageGrade, text: ageText },
+      { key: 'nutrition', label: '영양', grade: nutGrade, text: nutText },
+      { key: 'caution', label: '주의 성분', grade: cautionGrade, text: cautionText }
+    ];
+    const overall = worstOf(rows.map(r => r.grade));
+    const reasons = rows.filter(r => r.grade !== 'G').map(r => r.label);
+    const ai = overall === 'G'
+      ? child.name + '이(' + child.months + '개월) 기준으로 알레르기 · 연령 · 영양 모두 특별한 주의 사항이 없었어요. 처음 먹이는 성분이 있는지만 확인해 주세요.'
+      : child.name + '이(' + child.months + '개월) 기준으로 ' + reasons.join(' · ') + ' 항목에서 주의가 필요해요. ' + rows.filter(r => r.grade === RANK_MAXG(rows))[0].text;
+    return { rows: rows, ings: ings, overall: overall, ai: ai };
+
+    function RANK_MAXG(rs) {
+      return rs.reduce((acc, r) => (RANK[r.grade] > RANK[acc] ? r.grade : acc), 'G');
+    }
+  }
+
+  setAllergy(name, status) {
+    this.setState(s => ({
+      children: s.children.map((c, i) => i !== s.ci ? c : Object.assign({}, c, {
+        allergies: c.allergies.map(a => a.name === name ? { name: a.name, status: status } : a)
+      }))
+    }));
+  }
+
+  cardOf(p, child, gradeOf) {
+    const r = this.analyze(p, child);
+    const g = gradeOf(r.overall);
+    return { name: p.name, brand: p.brand + ' · ' + p.category, gradeShort: g.short, color: g.color, tint: g.tint,
+      reason: r.rows.filter(x => x.grade !== 'G').map(x => x.label).join(' · ') || '주의 항목 없음',
+      fav: this.state.favorites.indexOf(p.id) !== -1 ? '★' : '☆',
+      favColor: this.state.favorites.indexOf(p.id) !== -1 ? '#C98A16' : 'rgba(22,24,26,.22)',
+      onFav: e => { e.stopPropagation(); this.toggleFav(p.id); },
+      onOpen: () => this.openProduct(p.id) };
+  }
+
+  renderVals() {
+    const st = this.state;
+    const child = this.child();
+    const accent = this.accent();
+    const showPhaseTags = this.props.showPhaseTags !== false;
+    const showDisclaimer = this.props.showDisclaimer !== false;
+    const stack = st.stack;
+    const product = PRODUCTS.filter(p => p.id === st.pid)[0];
+    const res = this.analyze(product, child);
+
+    const gradeOf = g => G[g];
+    const summarize = c => {
+      const has = c.allergies.filter(a => a.status === 'HAS').map(a => a.name);
+      const unk = c.allergies.filter(a => a.status === 'UNKNOWN').length;
+      return (has.length ? has.join(', ') + ' 알레르기' : '등록된 알레르기 없음') + ' · 알 수 없음 ' + unk + '개';
+    };
+
+    const q = st.query.trim();
+    const results = PRODUCTS.filter(p => !q || (p.name + p.brand + p.maker).indexOf(q) !== -1);
+
+    const ocrRaw = ['정제수', '전지분유', '설탕', '합성향료'];
+    const ocrItems = ocrRaw.map(n => {
+      const s = this.ingStatus(n, child);
+      return { name: n, grade: s.grade || 'G', tag: s.note ? s.note : '매칭', matched: true };
+    }).concat([{ name: '카카오닙스농축액', grade: 'C', tag: '확인 필요 · 미매칭', matched: false }]);
+    const ocrWorst = ocrItems.reduce((acc, o) => (RANK[o.grade] > RANK[acc] ? o.grade : acc), 'G');
+    const ocrFlags = ocrItems.filter(o => o.grade !== 'G');
+    const ocrSummary = (ocrWorst === 'G'
+      ? child.name + '이 기준으로 인식된 원재료에서는 특별한 주의 사항이 없었어요.'
+      : child.name + '이 기준으로 ' + ocrFlags.map(o => o.name + '(' + o.tag + ')').join(', ') + '이 확인됐어요.')
+      + ' 매칭되지 않은 원재료는 분석에서 제외하지 않고 “확인 필요”로 표시합니다.';
+
+    const tabDefs = [
+      { id: 'home', label: '홈', ico: 'house' },
+      { id: 'search', label: '탐색', ico: 'search' },
+      { id: 'scan', label: '촬영', ico: 'scan-line' },
+      { id: 'my', label: '마이', ico: 'user-round' }
+    ];
+    const GRADE_ICON = { G: 'circle-check', Y: 'triangle-alert', R: 'circle-slash', C: 'circle-help' };
+
+    return {
+      accent: accent, showPhaseTags: showPhaseTags, showDisclaimer: showDisclaimer,
+      isOnboarding: !st.onboarded,
+      finishOnboarding: () => this.setState({ onboarded: true }),
+      isHome: st.onboarded && !stack && st.tab === 'home',
+      isSearch: st.onboarded && !stack && st.tab === 'search',
+      isMy: st.onboarded && !stack && st.tab === 'my',
+      isScan: st.onboarded && !stack && st.tab === 'scan' && st.scanStep < 2,
+      isScanResult: st.onboarded && !stack && st.tab === 'scan' && st.scanStep === 2,
+      isDetail: st.onboarded && stack === 'detail',
+      isAllergy: st.onboarded && stack === 'allergy',
+      isChildren: st.onboarded && stack === 'children',
+      isRecent: st.onboarded && stack === 'recent',
+      isFavorites: st.onboarded && stack === 'favorites',
+      isCompare: st.onboarded && stack === 'compare',
+      isCaution: st.onboarded && stack === 'caution',
+      isStack: st.onboarded && (!!stack || (st.tab === 'scan' && st.scanStep === 2)),
+      tabsVisible: st.onboarded,
+      stackTitle: ({ detail: '제품 상세', allergy: '알레르기 관리', children: '아이 등록', recent: '최근 본 제품',
+        favorites: '즐겨찾기', compare: '제품 비교', caution: '주의 성분 관리' })[stack] || '원재료 분석 결과',
+      goBack: () => this.setState({ stack: null, scanStep: 0 }),
+      goSearch: () => this.setState({ tab: 'search', stack: null, scanStep: 0 }),
+      goScan: () => this.setState({ tab: 'scan', stack: null, scanStep: 0 }),
+      goAllergy: () => this.go('allergy'),
+      goChildren: () => this.go('children'),
+      childName: child.name, childAge: child.months + '개월',
+
+      childChips: st.children.map((c, i) => ({
+        name: c.name, age: c.months + '개월', initial: c.name.charAt(0),
+        bg: i === st.ci ? accent : '#fff', border: i === st.ci ? accent : 'rgba(22,24,26,.1)',
+        fg: i === st.ci ? '#fff' : '#16181A', sub: i === st.ci ? 'rgba(255,255,255,.7)' : 'rgba(22,24,26,.45)',
+        avatarBg: i === st.ci ? 'rgba(255,255,255,.2)' : '#EDEAE3', avatarFg: i === st.ci ? '#fff' : 'rgba(22,24,26,.5)',
+        onSelect: () => this.setState({ ci: i })
+      })),
+      childTags: [{ label: child.months + '개월 · ' + child.gender, color: '#3C4A5C', tint: '#EDF1F6' }].concat(
+        child.allergies.filter(a => a.status !== 'NONE').map(a => ({
+          label: a.name + (a.status === 'HAS' ? ' 있음' : ' 알 수 없음'),
+          color: a.status === 'HAS' ? G.R.color : G.C.color,
+          tint: a.status === 'HAS' ? G.R.tint : G.C.tint
+        }))),
+
+      recentCards: st.recent.slice(0, 3).map(id => PRODUCTS.filter(x => x.id === id)[0]).filter(Boolean).map(p => this.cardOf(p, child, gradeOf)),
+
+      query: st.query,
+      onQuery: e => this.setState({ query: e.target.value }),
+      quickChips: ['이유식', '쌀과자', '베이비랑', '주스'].map(l => ({ label: l, onPick: () => this.setState({ query: l }) })),
+      resultCount: results.length,
+      searchResults: results.map(p => {
+        const r = this.analyze(p, child);
+        const g = gradeOf(r.overall);
+        return { name: p.name, brand: p.brand, category: p.category, color: g.color, tint: g.tint,
+          reason: g.label + (r.rows.filter(x => x.grade !== 'G').length ? ' · ' + r.rows.filter(x => x.grade !== 'G').map(x => x.label).join('/') : ''),
+          onOpen: () => this.openProduct(p.id) };
+      }),
+
+      product: { name: product.name, brand: product.brand, maker: product.maker, category: product.category,
+        ageLabel: product.age + '개월 이상',
+        barcodeLabel: product.reportNo ? '품목보고번호 ' + product.reportNo : '품목보고번호 없음 · 제조사+제품명으로 식별' },
+      overall: Object.assign({}, gradeOf(res.overall), { ai: res.ai, mask: ICON(GRADE_ICON[res.overall]),
+        hash: 'cache #' + product.id + '-' + res.rows.map(r => r.grade).join('') }),
+      analysisRows: res.rows.map(r => ({ label: r.label, text: r.text, grade: r.grade, mask: ICON(GRADE_ICON[r.grade]),
+        gradeShort: gradeOf(r.grade).short, color: gradeOf(r.grade).color, tint: gradeOf(r.grade).tint,
+        onEvidence: () => this.setState({ evidence: r.key }) })),
+      ingredientCount: product.ing.length,
+      ingredients: res.ings.map(i => ({ name: i.name, note: i.note,
+        color: i.grade ? gradeOf(i.grade).color : 'rgba(22,24,26,.6)',
+        tint: i.grade ? gradeOf(i.grade).tint : '#fff',
+        border: i.grade ? gradeOf(i.grade).border : 'rgba(22,24,26,.1)' })),
+      nutritionRows: [
+        { label: '열량', value: product.nut.kcal + 'kcal', note: '' },
+        { label: '탄수화물', value: product.nut.carb + 'g', note: '' },
+        { label: '당류', value: product.nut.sugar + 'g', note: product.nut.sugar >= 10 ? '기준보다 높음' : '', color: G.Y.color },
+        { label: '단백질', value: product.nut.protein + 'g', note: '' },
+        { label: '지방', value: product.nut.fat + 'g', note: '' },
+        { label: '나트륨', value: product.nut.sodium + 'mg', note: product.nut.sodium >= 200 ? '기준보다 높음' : '', color: G.Y.color }
+      ].map(n => ({ label: n.label, value: n.value, note: n.note, color: n.color || 'transparent' })),
+
+      scanning: st.scanStep === 1,
+      scanHint: st.scanMode === 'barcode'
+        ? (st.scanStep === 1 ? '바코드를 조회하고 있어요…' : '바코드를 가로선에 맞춰주세요')
+        : (st.scanStep === 1 ? '원재료 텍스트를 읽고 있어요…' : '원재료명 표시부를 프레임에 맞춰주세요'),
+      scanTitle: st.scanMode === 'barcode' ? '바코드 스캔' : '원재료 촬영',
+      scanDesc: st.scanMode === 'barcode'
+        ? '제품 바코드를 인식하면 등록된 제품 정보를 바로 불러와요.'
+        : '제품 뒷면의 원재료명 표시부가 프레임에 들어오게 맞춰주세요.',
+      scanFooter: st.scanMode === 'barcode'
+        ? '바코드가 없거나 DB에 등록되지 않은 제품은 원재료 촬영으로 분석할 수 있어요.'
+        : '제품 DB에 없어도 원재료만 인식되면 분석할 수 있어요. 인식되지 않은 원재료는 “확인 필요”로 표시됩니다.',
+      onShoot: () => {
+        if (st.scanStep === 1) return;
+        this.setState({ scanStep: 1 });
+        setTimeout(() => {
+          if (this.state.scanMode === 'barcode') { this.setState({ scanStep: 0 }); this.openProduct('p5'); }
+          else this.setState({ scanStep: 2 });
+        }, 1400);
+      },
+      ocrTotal: ocrItems.length,
+      ocrMatched: ocrItems.filter(o => o.grade !== 'C').length,
+      ocrUnmatched: ocrItems.filter(o => o.grade === 'C').length,
+      ocrItems: ocrItems.map(o => ({ name: o.name, tag: o.tag, color: gradeOf(o.grade).color, tint: gradeOf(o.grade).tint })),
+      ocrOverall: Object.assign({}, gradeOf(ocrWorst), { summary: ocrSummary }),
+
+      scanMode: st.scanMode,
+      isBarcodeMode: st.scanMode === 'barcode',
+      isOcrMode: st.scanMode !== 'barcode',
+      scanModes: [{ k: 'ocr', l: '원재료 촬영', tag: 'P0' }, { k: 'barcode', l: '바코드 스캔', tag: 'P1' }].map(m => ({
+        label: m.l, tag: m.tag,
+        bg: st.scanMode === m.k ? '#fff' : 'transparent',
+        fg: st.scanMode === m.k ? '#16181A' : 'rgba(255,255,255,.6)',
+        onPick: () => this.setState({ scanMode: m.k, scanStep: 0 })
+      })),
+
+      isFav: st.favorites.indexOf(product.id) !== -1,
+      favLabel: st.favorites.indexOf(product.id) !== -1 ? '즐겨찾기 해제' : '즐겨찾기',
+      favColor: st.favorites.indexOf(product.id) !== -1 ? accent : 'rgba(22,24,26,.4)',
+      favBg: st.favorites.indexOf(product.id) !== -1 ? '#E9F5EF' : '#fff',
+      onToggleFav: () => this.toggleFav(product.id),
+      inCompare: st.compare.indexOf(product.id) !== -1,
+      compareLabel: st.compare.indexOf(product.id) !== -1 ? '비교함에 있음' : '비교함에 담기',
+      compareCount: st.compare.length,
+      onToggleCompare: () => this.toggleCompare(product.id),
+      goCompare: () => this.go('compare'),
+      goRecent: () => this.go('recent'),
+      goFavorites: () => this.go('favorites'),
+      goCaution: () => this.go('caution'),
+
+      alternatives: PRODUCTS.filter(p => p.id !== product.id && p.category.split(' · ')[0] === product.category.split(' · ')[0])
+        .concat(PRODUCTS.filter(p => p.id !== product.id && p.category.split(' · ')[0] !== product.category.split(' · ')[0]))
+        .map(p => ({ p: p, r: this.analyze(p, child) }))
+        .filter(x => RANK[x.r.overall] < RANK[res.overall])
+        .sort((a, b) => RANK[a.r.overall] - RANK[b.r.overall]).slice(0, 3)
+        .map(x => ({ name: x.p.name, brand: x.p.brand + ' · ' + x.p.category,
+          gradeShort: gradeOf(x.r.overall).short, color: gradeOf(x.r.overall).color, tint: gradeOf(x.r.overall).tint,
+          why: '권장 ' + x.p.age + '개월 · 당류 ' + x.p.nut.sugar + 'g · 나트륨 ' + x.p.nut.sodium + 'mg',
+          onOpen: () => this.openProduct(x.p.id) })),
+      hasAlternatives: PRODUCTS.some(p => p.id !== product.id && RANK[this.analyze(p, child).overall] < RANK[res.overall]),
+
+      recentList: st.recent.map(id => PRODUCTS.filter(p => p.id === id)[0]).filter(Boolean).map(p => this.cardOf(p, child, gradeOf)),
+      recentEmpty: st.recent.length === 0,
+      favoriteList: st.favorites.map(id => PRODUCTS.filter(p => p.id === id)[0]).filter(Boolean).map(p => this.cardOf(p, child, gradeOf)),
+      favoriteEmpty: st.favorites.length === 0,
+
+      compareReady: st.compare.length === 2,
+      compareEmpty: st.compare.length !== 2,
+      // %DV(기준 대비 비율) 바 — 영양 라벨 관행을 따른 표현
+      nutBars: [
+        { l: '당류', v: product.nut.sugar, ref: 10, u: 'g' },
+        { l: '나트륨', v: product.nut.sodium, ref: 200, u: 'mg' },
+        { l: '지방', v: product.nut.fat, ref: 17, u: 'g' },
+        { l: '열량', v: product.nut.kcal, ref: 400, u: 'kcal' }
+      ].map(b => {
+        const pct = Math.round((b.v / b.ref) * 100);
+        const over = pct >= 100;
+        return { label: b.l, value: b.v + b.u, pct: pct + '%',
+          width: Math.min(pct, 130) / 1.3 + '%',
+          color: over ? G.Y.color : G.G.color,
+          pctColor: over ? G.Y.color : 'rgba(22,24,26,.45)',
+          refLabel: '기준 ' + b.ref + b.u };
+      }),
+
+      // 원재료 구성 — 등급별 비중 스택 바
+      mixSegs: (() => {
+        const buckets = [{ k: 'G', l: '문제없음', c: G.G.color }, { k: 'C', l: '확인 필요', c: G.C.color }, { k: 'Y', l: '주의', c: G.Y.color }, { k: 'R', l: '피하기', c: G.R.color }];
+        const total = res.ings.length;
+        return buckets.map(b => ({ b: b, n: res.ings.filter(i => (i.grade || 'G') === b.k).length }))
+          .filter(x => x.n > 0)
+          .map(x => ({ label: x.b.l, count: x.n + '개', color: x.b.c, width: (x.n / total * 100) + '%' }));
+      })(),
+
+      // 4항목 레이더 — 다기준 비교에 널리 쓰이는 표현, SVG로 직접 렌더
+      radar: (() => {
+        if (st.compare.length !== 2) return null;
+        const score = { G: 1, C: .68, Y: .5, R: .16 };
+        const cx = 100, cy = 92, R = 62;
+        const pt = (i, k) => {
+          const a = -Math.PI / 2 + i * Math.PI / 2;
+          return (cx + Math.cos(a) * R * k).toFixed(1) + ',' + (cy + Math.sin(a) * R * k).toFixed(1);
+        };
+        const tones = [accent, '#C2543B'];
+        const cols = st.compare.map((id, n) => {
+          const pr = PRODUCTS.filter(x => x.id === id)[0];
+          const r = this.analyze(pr, child);
+          return { name: pr.name, color: tones[n], fill: tones[n] + '26',
+            points: r.rows.map((row, i) => pt(i, score[row.grade])).join(' ') };
+        });
+        return { grid: [1, .66, .33].map(k => [0, 1, 2, 3].map(i => pt(i, k)).join(' ')),
+          axes: [0, 1, 2, 3].map(i => ({ x: pt(i, 1).split(',')[0], y: pt(i, 1).split(',')[1] })),
+          series: cols };
+      })(),
+      compareCols: st.compare.map(id => {
+        const p = PRODUCTS.filter(x => x.id === id)[0];
+        const r = this.analyze(p, child);
+        return { name: p.name, brand: p.brand, gradeShort: gradeOf(r.overall).short,
+          color: gradeOf(r.overall).color, tint: gradeOf(r.overall).tint,
+          onRemove: () => this.toggleCompare(id) };
+      }),
+      compareRows: st.compare.length === 2 ? (() => {
+        const cols = st.compare.map(id => {
+          const p = PRODUCTS.filter(x => x.id === id)[0];
+          return { p: p, r: this.analyze(p, child) };
+        });
+        const cell = (c, key) => {
+          const row = c.r.rows.filter(r => r.key === key)[0];
+          return { text: gradeOf(row.grade).short, color: gradeOf(row.grade).color, tint: gradeOf(row.grade).tint };
+        };
+        const plain = (c, text, flag) => ({ text: text, color: flag ? G.Y.color : 'rgba(22,24,26,.7)', tint: flag ? G.Y.tint : 'transparent' });
+        return [
+          { label: '알레르기', cells: cols.map(c => cell(c, 'allergy')) },
+          { label: '연령', cells: cols.map(c => cell(c, 'age')) },
+          { label: '영양', cells: cols.map(c => cell(c, 'nutrition')) },
+          { label: '주의 성분', cells: cols.map(c => cell(c, 'caution')) },
+          { label: '권장 연령', cells: cols.map(c => plain(c, c.p.age + '개월 +', c.p.age > child.months)) },
+          { label: '당류 (100g)', cells: cols.map(c => plain(c, c.p.nut.sugar + 'g', c.p.nut.sugar >= 10)) },
+          { label: '나트륨 (100g)', cells: cols.map(c => plain(c, c.p.nut.sodium + 'mg', c.p.nut.sodium >= 200)) },
+          { label: '원재료 수', cells: cols.map(c => plain(c, c.p.ing.length + '개', false)) }
+        ];
+      })() : [],
+
+      cautionRows: [
+        { key: '당류', desc: '설탕 · 액상과당 등 첨가 당류' },
+        { key: '나트륨', desc: '정제소금 등 나트륨 급원' },
+        { key: '식품첨가물', desc: '합성향료 · 구연산 · 카라기난 등' },
+        { key: '카페인', desc: '초콜릿 · 차 · 커피 추출물' }
+      ].map(c => ({
+        name: c.key, desc: c.desc,
+        on: st.caution[c.key] !== false,
+        knobBg: st.caution[c.key] !== false ? accent : 'rgba(22,24,26,.16)',
+        knobX: st.caution[c.key] !== false ? '20px' : '2px',
+        onToggle: () => this.toggleCaution(c.key)
+      })),
+
+      childRows: st.children.map((c, i) => ({
+        name: c.name, age: c.months + '개월', initial: c.name.charAt(0), summary: summarize(c),
+        avatarBg: i === st.ci ? accent : '#EDEAE3', avatarFg: i === st.ci ? '#fff' : 'rgba(22,24,26,.5)',
+        onOpen: () => this.setState({ ci: i, stack: 'allergy' })
+      })),
+      myMenu: [
+        { label: '즐겨찾기', tag: st.favorites.length + '개', open: () => this.go('favorites') },
+        { label: '최근 본 제품', tag: st.recent.length + '개', open: () => this.go('recent') },
+        { label: '제품 비교함', tag: st.compare.length + '/2', open: () => this.go('compare') },
+        { label: '주의 성분 직접 지정', tag: Object.keys(st.caution).filter(k => st.caution[k]).length + '개 켜짐', open: () => this.go('caution') },
+        { label: '알림 설정', tag: '', open: null },
+        { label: '이용약관 · 개인정보처리방침', tag: '', open: null },
+        { label: '로그아웃 · 회원탈퇴', tag: '', open: null }
+      ].map(m => ({ label: m.label, tag: m.tag, fg: '#16181A', onOpen: m.open || (() => {}), cursor: m.open ? 'pointer' : 'default' })),
+
+      allergyRows: child.allergies.map(a => ({
+        name: a.name,
+        options: [{ k: 'HAS', l: '있음' }, { k: 'NONE', l: '없음' }, { k: 'UNKNOWN', l: '알 수 없음' }].map(o => ({
+          label: o.l,
+          bg: a.status === o.k ? (o.k === 'HAS' ? G.R.color : o.k === 'NONE' ? '#fff' : G.C.color) : 'transparent',
+          fg: a.status === o.k ? (o.k === 'NONE' ? '#16181A' : '#fff') : 'rgba(22,24,26,.45)',
+          shadow: a.status === o.k ? '0 1px 3px rgba(22,24,26,.16)' : 'none',
+          onPick: () => this.setAllergy(a.name, o.k)
+        }))
+      })),
+      previewLabel: gradeOf(res.overall).label,
+      previewColor: gradeOf(res.overall).color,
+
+      tabs: tabDefs.map(t => {
+        const active = !st.stack && st.tab === t.id;
+        return { label: t.label, color: active ? accent : 'rgba(22,24,26,.32)', mask: ICON(t.ico),
+          onPick: () => this.setState({ tab: t.id, stack: null, scanStep: 0, evidence: null }) };
+      }),
+
+      evidenceSources: st.evidence && SOURCES[st.evidence] ? SOURCES[st.evidence].map((s, i) => ({
+        org: s.org, value: s.v, date: s.d,
+        badge: i === 0 && st.evidence === 'age' ? '제조사' : (i === 0 ? '채택' : (st.evidence === 'age' ? '채택 · 더 보수적' : '참고')),
+        badgeColor: (st.evidence === 'age' ? i === 1 : i === 0) ? '#1F7A5E' : 'rgba(22,24,26,.4)',
+        badgeBg: (st.evidence === 'age' ? i === 1 : i === 0) ? '#E9F5EF' : 'rgba(22,24,26,.05)'
+      })) : [],
+      hasSources: !!(st.evidence && SOURCES[st.evidence]),
+      evidence: st.evidence ? Object.assign({}, EVIDENCE[st.evidence], {
+        gradeShort: gradeOf(res.rows.filter(r => r.key === st.evidence)[0].grade).short,
+        color: gradeOf(res.rows.filter(r => r.key === st.evidence)[0].grade).color,
+        tint: gradeOf(res.rows.filter(r => r.key === st.evidence)[0].grade).tint
+      }) : null,
+      closeEvidence: () => this.setState({ evidence: null })
+    };
+  }
+}
+</script>
+</body>
+</html>

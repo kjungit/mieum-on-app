@@ -112,7 +112,6 @@ export default function WebViewScreen() {
         break;
       case 'NAVIGATE_NATIVE':
         // 아직 별도 네이티브 라우트가 없다 — 향후 확장 지점.
-        console.log('[bridge] NAVIGATE_NATIVE:', message.route);
         break;
       case 'SESSION_UPDATED':
         void handleSessionUpdated(event, message.accessToken, message.refreshToken).catch(() => undefined);

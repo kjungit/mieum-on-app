@@ -1,9 +1,13 @@
 import * as ImagePicker from 'expo-image-picker';
+import * as Linking from 'expo-linking';
+import * as WebBrowser from 'expo-web-browser';
 import { useEffect, useRef } from 'react';
-import { Platform, StyleSheet, useColorScheme } from 'react-native';
+import { BackHandler, Platform, StyleSheet, useColorScheme } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { WebView, type WebViewMessageEvent } from 'react-native-webview';
+import type { ShouldStartLoadRequest } from 'react-native-webview/lib/WebViewTypes';
 
+import { Button } from '@/components/button';
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
 import { Spacing } from '@/constants/theme';
@@ -28,11 +32,49 @@ function isFromWebApp(url: string): boolean {
   return webOrigin !== null && originOf(url) === webOrigin;
 }
 
+// 우리 웹 앱 밖으로 나가는 링크(근거 자료 출처 등)는 WebView 안에서 열지 않는다. 안에서 열면 앱으로 돌아올 방법이
+// 없다. http(s)는 앱 위에 뜨는 브라우저 시트로, 전화·메일 같은 스킴은 OS에 넘긴다.
+function openOutside(url: string) {
+  if (/^https?:/i.test(url)) {
+    void WebBrowser.openBrowserAsync(url).catch(() => undefined);
+  } else {
+    void Linking.openURL(url).catch(() => undefined);
+  }
+}
+
+// about:blank, data:, blob: 같은 내부 로드와 하위 프레임은 그대로 둔다. isTopFrame은 iOS에만 있다.
+function shouldLoadInWebView(request: ShouldStartLoadRequest): boolean {
+  if (request.isTopFrame === false || isFromWebApp(request.url)) {
+    return true;
+  }
+  if (/^(about|data|blob|javascript):/i.test(request.url)) {
+    return true;
+  }
+  openOutside(request.url);
+  return false;
+}
+
 export default function WebViewScreen() {
   const { accessToken, signOut, refreshSession, adoptTokens } = useSession();
   const colorScheme = useColorScheme();
   const webViewRef = useRef<WebView>(null);
   const hasLoadedOnce = useRef(false);
+  const canGoBack = useRef(false);
+
+  // Android 하드웨어 뒤로가기: 웹 안에서 뒤로 갈 페이지가 있으면 웹을 뒤로 보내고, 없을 때만 기본 동작(앱 종료)을 둔다.
+  useEffect(() => {
+    if (Platform.OS !== 'android') {
+      return;
+    }
+    const subscription = BackHandler.addEventListener('hardwareBackPress', () => {
+      if (!canGoBack.current) {
+        return false;
+      }
+      webViewRef.current?.goBack();
+      return true;
+    });
+    return () => subscription.remove();
+  }, []);
 
   const sendToWeb = (message: NativeToWebMessage) => {
     webViewRef.current?.injectJavaScript(buildDispatchScript(message));
@@ -151,8 +193,34 @@ export default function WebViewScreen() {
           onLoadEnd={() => {
             hasLoadedOnce.current = true;
           }}
+          onNavigationStateChange={(state) => {
+            canGoBack.current = state.canGoBack;
+          }}
+          allowsBackForwardNavigationGestures
+          onShouldStartLoadWithRequest={shouldLoadInWebView}
+          // target="_blank" 링크는 새 창 대신 여기로 온다.
+          onOpenWindow={(event) => openOutside(event.nativeEvent.targetUrl)}
+          // 오프라인이거나 웹 서버에 닿지 못하면 흰 화면 대신 다시 시도할 수 있는 안내를 보여준다.
+          renderError={() => <LoadErrorView onRetry={() => webViewRef.current?.reload()} />}
+          // 메모리 부족 등으로 웹 콘텐츠 프로세스가 죽으면 흰 화면으로 남는다 — 다시 불러온다.
+          onContentProcessDidTerminate={() => webViewRef.current?.reload()}
+          onRenderProcessGone={() => webViewRef.current?.reload()}
         />
       </SafeAreaView>
+    </ThemedView>
+  );
+}
+
+function LoadErrorView({ onRetry }: { onRetry: () => void }) {
+  return (
+    <ThemedView style={[StyleSheet.absoluteFill, styles.errorContainer]}>
+      <ThemedText type="smallBold" style={styles.errorText}>
+        화면을 불러오지 못했어요
+      </ThemedText>
+      <ThemedText type="small" themeColor="textSecondary" style={styles.errorText}>
+        인터넷 연결을 확인한 뒤 다시 시도해주세요.
+      </ThemedText>
+      <Button label="다시 시도" onPress={onRetry} style={styles.retryButton} />
     </ThemedView>
   );
 }
@@ -176,5 +244,9 @@ const styles = StyleSheet.create({
   },
   errorText: {
     textAlign: 'center',
+  },
+  retryButton: {
+    marginTop: Spacing.two,
+    alignSelf: 'stretch',
   },
 });

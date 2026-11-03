@@ -1,15 +1,25 @@
 import { Link } from 'expo-router';
 import { useMemo, useState } from 'react';
-import { StyleSheet } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
 import { AuthLayout } from '@/components/auth-layout';
 import { Button } from '@/components/button';
-import { SocialAuthButtons } from '@/components/social-auth-buttons';
+import { ConsentCheckbox } from '@/components/consent-checkbox';
 import { TextField } from '@/components/text-field';
 import { ThemedText } from '@/components/themed-text';
 import { Spacing } from '@/constants/theme';
 import { useSession } from '@/lib/session';
 import { ApiError } from '@/lib/api/auth';
+
+type ConsentKey = 'terms' | 'privacy' | 'sensitive';
+
+// 아이 알레르기는 건강에 관한 정보(개인정보 보호법상 민감정보)라 일반 개인정보와 따로 동의를 받는다.
+// 문구와 항목은 법무 검토 후 확정한다.
+const CONSENTS: { key: ConsentKey; label: string; documentPath: string }[] = [
+  { key: 'terms', label: '[필수] 이용약관 동의', documentPath: '/terms' },
+  { key: 'privacy', label: '[필수] 개인정보 수집·이용 동의', documentPath: '/privacy' },
+  { key: 'sensitive', label: '[필수] 아이 알레르기 등 건강정보 수집·이용 동의', documentPath: '/privacy' },
+];
 
 export default function SignUpScreen() {
   const { signUpAndSignIn } = useSession();
@@ -19,9 +29,15 @@ export default function SignUpScreen() {
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [consents, setConsents] = useState<Record<ConsentKey, boolean>>({
+    terms: false,
+    privacy: false,
+    sensitive: false,
+  });
+  const allAgreed = CONSENTS.every((consent) => consents[consent.key]);
 
   // 서버 SignUpRequest와 같은 제약(비밀번호 8~64자, 닉네임 공백 제외 1~20자). 여기서 막지 않으면 400이 나서야
-  // 알 수 있다.
+  // 알 수 있다. 필수 동의 3개를 모두 체크해야 가입할 수 있다.
   const canSubmit = useMemo(() => {
     const trimmedNickname = nickname.trim();
     return (
@@ -29,9 +45,15 @@ export default function SignUpScreen() {
       password.length >= 8 &&
       password.length <= 64 &&
       trimmedNickname.length > 0 &&
-      trimmedNickname.length <= 20
+      trimmedNickname.length <= 20 &&
+      allAgreed
     );
-  }, [email, password, nickname]);
+  }, [email, password, nickname, allAgreed]);
+
+  const toggleAll = () => {
+    const next = !allAgreed;
+    setConsents({ terms: next, privacy: next, sensitive: next });
+  };
 
   const handleSubmit = async () => {
     setErrorMessage(null);
@@ -83,6 +105,19 @@ export default function SignUpScreen() {
         errorMessage={fieldErrors.nickname}
       />
 
+      <View style={styles.consents}>
+        <ConsentCheckbox label="전체 동의" checked={allAgreed} onToggle={toggleAll} bold />
+        {CONSENTS.map((consent) => (
+          <ConsentCheckbox
+            key={consent.key}
+            label={consent.label}
+            checked={consents[consent.key]}
+            onToggle={() => setConsents((prev) => ({ ...prev, [consent.key]: !prev[consent.key] }))}
+            documentPath={consent.documentPath}
+          />
+        ))}
+      </View>
+
       {errorMessage ? (
         <ThemedText type="small" style={styles.error}>
           {errorMessage}
@@ -96,8 +131,6 @@ export default function SignUpScreen() {
           이미 계정이 있으신가요? 로그인
         </ThemedText>
       </Link>
-
-      <SocialAuthButtons />
     </AuthLayout>
   );
 }
@@ -110,6 +143,10 @@ const styles = StyleSheet.create({
     marginBottom: Spacing.one,
   },
   button: {
+    marginTop: Spacing.two,
+  },
+  consents: {
+    gap: Spacing.two,
     marginTop: Spacing.two,
   },
   error: {

@@ -4,7 +4,6 @@ import { StyleSheet } from 'react-native';
 
 import { AuthLayout } from '@/components/auth-layout';
 import { Button } from '@/components/button';
-import { SocialAuthButtons } from '@/components/social-auth-buttons';
 import { TextField } from '@/components/text-field';
 import { ThemedText } from '@/components/themed-text';
 import { Spacing } from '@/constants/theme';
@@ -74,8 +73,6 @@ export default function SignInScreen() {
           계정이 없으신가요? 회원가입
         </ThemedText>
       </Link>
-
-      <SocialAuthButtons />
     </AuthLayout>
   );
 }

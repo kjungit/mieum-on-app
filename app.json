@@ -1,6 +1,6 @@
 {
   "expo": {
-    "name": "mieum-on-app",
+    "name": "미음:ON",
     "slug": "mieum-on-app",
     "version": "1.0.0",
     "orientation": "portrait",
@@ -9,7 +9,10 @@
     "userInterfaceStyle": "automatic",
     "ios": {
       "icon": "./assets/expo.icon",
-      "bundleIdentifier": "com.anonymous.mieumonapp"
+      "bundleIdentifier": "com.anonymous.mieumonapp",
+      "infoPlist": {
+        "ITSAppUsesNonExemptEncryption": false
+      }
     },
     "android": {
       "adaptiveIcon": {
@@ -19,7 +22,12 @@
         "monochromeImage": "./assets/images/android-icon-monochrome.png"
       },
       "predictiveBackGestureEnabled": false,
-      "package": "com.anonymous.mieumonapp"
+      "package": "com.anonymous.mieumonapp",
+      "blockedPermissions": [
+        "android.permission.SYSTEM_ALERT_WINDOW",
+        "android.permission.READ_EXTERNAL_STORAGE",
+        "android.permission.WRITE_EXTERNAL_STORAGE"
+      ]
     },
     "web": {
       "output": "static",
@@ -38,12 +46,18 @@
           }
         }
       ],
-      "expo-secure-store",
+      [
+        "expo-secure-store",
+        {
+          "faceIDPermission": false
+        }
+      ],
       [
         "expo-image-picker",
         {
           "cameraPermission": "미음:ON이 원재료 성분표를 촬영하기 위해 카메라를 사용합니다.",
-          "microphonePermission": false
+          "microphonePermission": false,
+          "photosPermission": false
         }
       ]
     ],

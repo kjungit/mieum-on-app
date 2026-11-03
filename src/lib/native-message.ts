@@ -37,13 +37,14 @@ export function buildInitScript(init: NativeBridgeInit): string {
   return `window.__NATIVE_BRIDGE__ = ${JSON.stringify(init)}; true;`;
 }
 
+// window에만 한 번 보낸다. 웹은 window와 document를 둘 다 구독하는데(RN 기본 postMessage가 플랫폼마다
+// 다른 곳으로 보내던 시절의 호환), 양쪽에 다 보내면 같은 메시지를 두 번 처리한다 — 촬영 한 번에 OCR 업로드가
+// 두 번 나가던 원인이었다.
 export function buildDispatchScript(message: NativeToWebMessage): string {
   const payload = JSON.stringify(JSON.stringify(message));
   return `(function () {
     try {
-      var evt = new MessageEvent('message', { data: ${payload} });
-      window.dispatchEvent(evt);
-      document.dispatchEvent(evt);
+      window.dispatchEvent(new MessageEvent('message', { data: ${payload} }));
     } catch (e) {}
   })(); true;`;
 }

@@ -16,6 +16,8 @@ function handlePress() {
 
 // 카카오/네이버/구글 소셜 로그인은 기획상 Phase 2~3(MVP 범위 밖)이라 실제 연동 없이
 // 버튼 UI만 먼저 둔다 — 탭하면 준비중 안내만 뜬다.
+// 첫 출시에서는 화면에 넣지 않는다: 동작하지 않는 버튼은 App Store 심사 2.1, 서드파티 로그인을 보여주면서
+// Sign in with Apple이 없으면 4.8 거절 사유다. 실제 연동을 붙일 때 Apple 로그인과 함께 다시 넣는다.
 export function SocialAuthButtons() {
   const theme = useTheme();
 

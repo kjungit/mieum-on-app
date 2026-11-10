@@ -59,6 +59,8 @@ export interface SignUpRequest {
   email: string;
   password: string;
   nickname: string;
+  // YYYY-MM-DD. 서버가 본인 프로필을 만들고 만 14세 미만 가입을 막는 데 쓴다.
+  birthDate: string;
 }
 
 export interface SignUpResponse {

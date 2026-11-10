@@ -14,7 +14,7 @@ interface SessionContextValue {
   accessToken: string | null;
   isLoading: boolean;
   signIn: (email: string, password: string) => Promise<void>;
-  signUpAndSignIn: (email: string, password: string, nickname: string) => Promise<void>;
+  signUpAndSignIn: (email: string, password: string, nickname: string, birthDate: string) => Promise<void>;
   signOut: () => Promise<void>;
   /**
    * 저장된 refresh 토큰으로 access 토큰을 다시 받는다. 성공하면 새 access 토큰을, 세션을 이어갈 수 없으면
@@ -86,8 +86,8 @@ export function SessionProvider({ children }: PropsWithChildren) {
     await persistTokens(tokens);
   };
 
-  const signUpAndSignIn = async (email: string, password: string, nickname: string) => {
-    await signUp({ email, password, nickname });
+  const signUpAndSignIn = async (email: string, password: string, nickname: string, birthDate: string) => {
+    await signUp({ email, password, nickname, birthDate });
     // 가입 API는 토큰을 내려주지 않으므로, 가입 직후 자동으로 로그인한다.
     await signIn(email, password);
   };

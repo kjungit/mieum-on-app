@@ -35,7 +35,7 @@ export default function SignInScreen() {
         미음:ON
       </ThemedText>
       <ThemedText type="small" themeColor="textSecondary">
-        우리 아이가 먹는 것을, 먹기 전에 살펴보세요.
+        우리 가족이 먹는 것을, 먹기 전에 살펴보세요.
       </ThemedText>
 
       <TextField

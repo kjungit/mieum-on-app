@@ -25,6 +25,14 @@ interface SessionContextValue {
   adoptTokens: (tokens: { accessToken: string; refreshToken: string }) => Promise<void>;
 }
 
+/** 가입은 됐는데 직후 자동 로그인만 실패한 경우. 다시 가입을 누르면 이메일 중복이라 화면이 로그인으로 보내야 한다. */
+export class SignUpCompletedButSignInFailed extends Error {
+  constructor(cause: unknown) {
+    super('가입은 완료됐어요. 로그인해주세요.', { cause });
+    this.name = 'SignUpCompletedButSignInFailed';
+  }
+}
+
 const SessionContext = createContext<SessionContextValue | null>(null);
 
 export function useSession(): SessionContextValue {
@@ -89,7 +97,11 @@ export function SessionProvider({ children }: PropsWithChildren) {
   const signUpAndSignIn = async (email: string, password: string, nickname: string, birthDate: string) => {
     await signUp({ email, password, nickname, birthDate });
     // 가입 API는 토큰을 내려주지 않으므로, 가입 직후 자동으로 로그인한다.
-    await signIn(email, password);
+    try {
+      await signIn(email, password);
+    } catch (error) {
+      throw new SignUpCompletedButSignInFailed(error);
+    }
   };
 
   const signOut = async () => {

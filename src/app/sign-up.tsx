@@ -1,4 +1,4 @@
-import { Link } from 'expo-router';
+import { Link, useRouter } from 'expo-router';
 import { useMemo, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
@@ -8,7 +8,7 @@ import { ConsentCheckbox } from '@/components/consent-checkbox';
 import { TextField } from '@/components/text-field';
 import { ThemedText } from '@/components/themed-text';
 import { Spacing } from '@/constants/theme';
-import { useSession } from '@/lib/session';
+import { SignUpCompletedButSignInFailed, useSession } from '@/lib/session';
 import { ApiError } from '@/lib/api/auth';
 import { formatBirthDateInput, isValidPastDate } from '@/lib/birth-date';
 
@@ -24,6 +24,7 @@ const CONSENTS: { key: ConsentKey; label: string; documentPath: string }[] = [
 
 export default function SignUpScreen() {
   const { signUpAndSignIn } = useSession();
+  const router = useRouter();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [nickname, setNickname] = useState('');
@@ -65,6 +66,11 @@ export default function SignUpScreen() {
     try {
       await signUpAndSignIn(email.trim(), password, nickname.trim(), birthDate);
     } catch (error) {
+      if (error instanceof SignUpCompletedButSignInFailed) {
+        // 가입은 됐다. 다시 가입을 누르면 이메일 중복이 나니 로그인 화면으로 보낸다.
+        router.replace({ pathname: '/sign-in', params: { notice: error.message } });
+        return;
+      }
       if (error instanceof ApiError) {
         setErrorMessage(error.message);
         setFieldErrors(Object.fromEntries(error.errors.map((fieldError) => [fieldError.field, fieldError.reason])));
@@ -88,6 +94,7 @@ export default function SignUpScreen() {
         placeholder="이메일"
         autoCapitalize="none"
         autoComplete="email"
+        textContentType="emailAddress"
         keyboardType="email-address"
         errorMessage={fieldErrors.email}
       />
@@ -98,6 +105,8 @@ export default function SignUpScreen() {
         secureTextEntry
         maxLength={64}
         autoCapitalize="none"
+        autoComplete="new-password"
+        textContentType="newPassword"
         errorMessage={fieldErrors.password}
       />
       <TextField

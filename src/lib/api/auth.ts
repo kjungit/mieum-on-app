@@ -25,31 +25,54 @@ export class ApiError extends Error {
   readonly code: string;
   readonly errors: ApiValidationError[];
 
-  constructor(body: ApiErrorBody) {
-    super(body.message);
+  // 서버의 ErrorResponse가 아닌 바디(게이트웨이 HTML, Spring 기본 /error JSON, 빈 응답)도 들어올 수 있다 — 필드가
+  // 없어도 화면이 빈 메시지를 띄우거나 errors.map에서 터지지 않게 기본값을 둔다.
+  constructor(body: Partial<ApiErrorBody> | null, fallbackStatus = 0) {
+    super(body?.message || '요청에 실패했어요. 잠시 후 다시 시도해주세요.');
     this.name = 'ApiError';
-    this.status = body.status;
-    this.code = body.code;
-    this.errors = body.errors;
+    this.status = body?.status ?? fallbackStatus;
+    this.code = body?.code ?? 'UNKNOWN';
+    this.errors = Array.isArray(body?.errors) ? body.errors : [];
   }
 }
+
+// 느린 네트워크에서 fetch가 응답 없이 멈추면 로그인·가입 버튼이 로딩 상태로 영영 남는다.
+const REQUEST_TIMEOUT_MS = 15_000;
 
 async function authFetch<T>(path: string, body: unknown): Promise<T> {
   if (!API_BASE_URL) {
     throw new Error('EXPO_PUBLIC_API_BASE_URL이 설정되지 않았습니다.');
   }
 
-  const response = await fetch(`${API_BASE_URL}${path}`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(body),
-  });
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
+  let response: Response;
+  try {
+    response = await fetch(`${API_BASE_URL}${path}`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body),
+      signal: controller.signal,
+    });
+  } catch (error) {
+    if (controller.signal.aborted) {
+      throw new ApiError({ message: '네트워크가 느려요. 잠시 후 다시 시도해주세요.' }, 0);
+    }
+    throw error;
+  } finally {
+    clearTimeout(timer);
+  }
 
   const rawText = await response.text();
-  const parsed = rawText ? JSON.parse(rawText) : null;
+  let parsed: unknown = null;
+  try {
+    parsed = rawText ? JSON.parse(rawText) : null;
+  } catch {
+    parsed = null; // JSON이 아닌 바디(게이트웨이 오류 페이지 등)
+  }
 
   if (!response.ok) {
-    throw new ApiError(parsed as ApiErrorBody);
+    throw new ApiError(parsed as Partial<ApiErrorBody> | null, response.status);
   }
 
   return (parsed as ApiSuccessBody<T>).data;

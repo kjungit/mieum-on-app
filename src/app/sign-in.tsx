@@ -1,4 +1,4 @@
-import { Link } from 'expo-router';
+import { Link, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { StyleSheet } from 'react-native';
 
@@ -12,6 +12,8 @@ import { ApiError } from '@/lib/api/auth';
 
 export default function SignInScreen() {
   const { signIn } = useSession();
+  // 가입 직후 자동 로그인만 실패했을 때 가입 화면이 넘겨주는 안내.
+  const { notice } = useLocalSearchParams<{ notice?: string }>();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
@@ -37,6 +39,11 @@ export default function SignInScreen() {
       <ThemedText type="small" themeColor="textSecondary">
         우리 가족이 먹는 것을, 먹기 전에 살펴보세요.
       </ThemedText>
+      {notice ? (
+        <ThemedText type="small" themeColor="textSecondary">
+          {notice}
+        </ThemedText>
+      ) : null}
 
       <TextField
         value={email}
@@ -44,6 +51,7 @@ export default function SignInScreen() {
         placeholder="이메일"
         autoCapitalize="none"
         autoComplete="email"
+        textContentType="emailAddress"
         keyboardType="email-address"
       />
       <TextField
@@ -52,6 +60,8 @@ export default function SignInScreen() {
         placeholder="비밀번호"
         secureTextEntry
         autoCapitalize="none"
+        autoComplete="password"
+        textContentType="password"
       />
 
       {errorMessage ? (

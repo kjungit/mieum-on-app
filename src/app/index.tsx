@@ -1,3 +1,4 @@
+import * as ImageManipulator from 'expo-image-manipulator';
 import * as ImagePicker from 'expo-image-picker';
 import * as Linking from 'expo-linking';
 import * as WebBrowser from 'expo-web-browser';
@@ -18,8 +19,13 @@ import {
   type NativeToWebMessage,
 } from '@/lib/native-message';
 import { useSession } from '@/lib/session';
+import { useTheme } from '@/hooks/use-theme';
 
 const WEB_URL = process.env.EXPO_PUBLIC_WEB_URL;
+
+// 촬영 원본(48MP 폰은 10MB를 넘기도 한다)을 그대로 base64로 웹에 넘기면 느리고 서버 10MB 한도에 걸린다.
+// OCR엔 긴 변 1600px이면 충분하다.
+const MAX_IMAGE_EDGE = 1600;
 
 // React Native의 URL 구현은 origin 등 일부 속성을 지원하지 않던 이력이 있어 문자열로 직접 비교한다.
 function originOf(url: string): string | null {
@@ -57,6 +63,7 @@ function shouldLoadInWebView(request: ShouldStartLoadRequest): boolean {
 export default function WebViewScreen() {
   const { accessToken, signOut, refreshSession, adoptTokens } = useSession();
   const colorScheme = useColorScheme();
+  const theme = useTheme();
   const webViewRef = useRef<WebView>(null);
   const hasLoadedOnce = useRef(false);
   const canGoBack = useRef(false);
@@ -95,20 +102,31 @@ export default function WebViewScreen() {
     }
 
     try {
-      const result = await ImagePicker.launchCameraAsync({ base64: true, quality: 0.8 });
+      const result = await ImagePicker.launchCameraAsync({ quality: 1 });
       if (result.canceled) {
         sendToWeb({ type: 'CAMERA_CANCELLED' });
         return;
       }
 
       const asset = result.assets[0];
-      if (!asset?.base64) {
+      if (!asset?.uri) {
         sendToWeb({ type: 'CAMERA_ERROR', message: '촬영한 이미지를 불러오지 못했어요.' });
         return;
       }
 
-      const mimeType = asset.mimeType ?? 'image/jpeg';
-      sendToWeb({ type: 'IMAGE_CAPTURED', dataUrl: `data:${mimeType};base64,${asset.base64}` });
+      // 긴 변을 MAX_IMAGE_EDGE로 줄이고 JPEG로 다시 저장한 뒤에야 base64로 만든다 — 원본 base64는 수십 MB가 될 수 있다.
+      const context = ImageManipulator.ImageManipulator.manipulate(asset.uri);
+      if (asset.width > MAX_IMAGE_EDGE || asset.height > MAX_IMAGE_EDGE) {
+        context.resize(asset.width >= asset.height ? { width: MAX_IMAGE_EDGE } : { height: MAX_IMAGE_EDGE });
+      }
+      const rendered = await context.renderAsync();
+      const saved = await rendered.saveAsync({ format: ImageManipulator.SaveFormat.JPEG, compress: 0.8, base64: true });
+      if (!saved.base64) {
+        sendToWeb({ type: 'CAMERA_ERROR', message: '촬영한 이미지를 불러오지 못했어요.' });
+        return;
+      }
+
+      sendToWeb({ type: 'IMAGE_CAPTURED', dataUrl: `data:image/jpeg;base64,${saved.base64}` });
     } catch {
       sendToWeb({ type: 'CAMERA_ERROR', message: '촬영 중 오류가 발생했어요.' });
     }
@@ -179,11 +197,13 @@ export default function WebViewScreen() {
 
   return (
     <ThemedView style={styles.container}>
-      <SafeAreaView style={styles.safeArea} edges={['top']}>
+      {/* Expo 57 Android는 edge-to-edge가 강제라 bottom도 받아야 웹 하단 탭이 시스템 바 뒤로 들어가지 않는다. */}
+      <SafeAreaView style={styles.safeArea} edges={['top', 'bottom']}>
         <WebView
           ref={webViewRef}
           source={{ uri: WEB_URL }}
-          style={styles.webview}
+          // WebView 기본 배경은 흰색이라 다크 모드에서 로드·리로드 때 흰 화면이 번쩍인다.
+          style={[styles.webview, { backgroundColor: theme.background }]}
           injectedJavaScriptBeforeContentLoaded={buildInitScript({
             token: accessToken,
             theme: colorScheme === 'dark' ? 'dark' : 'light',
